@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT &amp; Infra Helpdesk</title>
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@800&display=swap">
+<style>
+:root{
+  --hb-ground:#f7feff; --hb-wash:#f8fdfb; --hb-surface:#ffffff; --hb-raised:#f5f8f9;
+  --hb-border:#d5dde1; --hb-chip:#e9eef1;
+  --hb-text:#1e2124; --hb-text-2:#4c545c; --hb-muted:#64727a; --hb-title:#141d22;
+  --hb-accent:#00af89; --hb-accent-text:#00776a; --hb-accent-soft:#e6f7f2; --hb-accent-line:#4fccae;
+  --hb-link:#007ac8; --hb-warm:#ff7b45; --hb-warm-text:#c04a20; --hb-warm-soft:#fff2ec;
+  --hb-cta-from:#007ac8; --hb-cta-to:#009378; --hb-on-cta:#ffffff;
+  --hb-success:#16a34a; --hb-warning:#f59e0b; --hb-critical:#f23028;
+  --hb-critical-text:#b01209; --hb-critical-soft:#fff1f0; --hb-warning-text:#92600a; --hb-warning-soft:#fef6e7; --hb-success-text:#15803d; --hb-success-soft:#ecfdf3;
+  --hb-s1:#00af89; --hb-s2:#007ac8; --hb-s3:#ff7b45; --hb-s4:#d9ac00; --hb-s5:#bd5c78; --hb-s6:#64727a;
+  --hb-font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --hb-font-label:"Plus Jakarta Sans","Inter",ui-sans-serif,system-ui,sans-serif;
+  --hb-r-sm:4px; --hb-r-chip:6px; --hb-r-md:8px; --hb-r-lg:16px; --hb-r-pill:999px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --hb-ground:#141d22; --hb-wash:#132326; --hb-surface:#1b262c; --hb-raised:#253036;
+    --hb-border:#374349; --hb-chip:#253036;
+    --hb-text:#e9eef1; --hb-text-2:#b6c2c8; --hb-muted:#8b99a1; --hb-title:#f5f8f9;
+    --hb-accent:#4fccae; --hb-accent-text:#4fccae; --hb-accent-soft:#0f2e2c; --hb-accent-line:#005a5e;
+    --hb-link:#5cc0e2; --hb-warm:#ffa273; --hb-warm-text:#ffa273; --hb-warm-soft:#3a2219;
+    --hb-success:#4ade80; --hb-warning:#fbbf24; --hb-critical:#ff8880;
+    --hb-critical-text:#ff8880; --hb-critical-soft:#3a1715; --hb-warning-text:#fbbf24; --hb-warning-soft:#35290f; --hb-success-text:#4ade80; --hb-success-soft:#10301d;
+    --hb-s1:#4fccae; --hb-s2:#5cc0e2; --hb-s3:#ffa273; --hb-s4:#ffdb52; --hb-s5:#ee8f9d; --hb-s6:#b6c2c8;
+  }
+}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0;min-height:100vh;
+  background:linear-gradient(180deg,var(--hb-wash) 0,var(--hb-ground) 45%) var(--hb-ground);
+  color:var(--hb-text); font:400 15px/22px var(--hb-font); letter-spacing:-0.01em;
+  -webkit-font-smoothing:antialiased;
+}
+h1{font:800 28px/36px var(--hb-font);letter-spacing:-0.02em;color:var(--hb-title);margin:0}
+h2{font:800 22px/30px var(--hb-font);letter-spacing:-0.01em;color:var(--hb-title);margin:0 0 16px}
+h3{font:700 17px/24px var(--hb-font);letter-spacing:-0.01em;color:var(--hb-title);margin:0}
+a{color:var(--hb-link)}
+.hb-card{background:var(--hb-surface);border:1px solid var(--hb-border);border-radius:var(--hb-r-lg);padding:20px}
+.hb-card--teal{background:
+  linear-gradient(var(--hb-accent-soft),var(--hb-accent-soft)) padding-box,
+  linear-gradient(135deg,var(--hb-accent-soft),var(--hb-accent-line)) border-box;
+  border:1px solid transparent}
+.hb-label{font:800 10px/13px var(--hb-font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--hb-muted)}
+.hb-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--hb-r-pill);
+  background:var(--hb-chip);color:var(--hb-text-2);font:600 13px/18px var(--hb-font);white-space:nowrap;padding:3px 10px}
+.hb-cta{display:inline-flex;align-items:center;justify-content:center;padding:12px 24px;border:0;
+  border-radius:var(--hb-r-pill);background:linear-gradient(90deg,var(--hb-cta-from),var(--hb-cta-to));
+  color:var(--hb-on-cta);font:700 16px/22px var(--hb-font);cursor:pointer}
+.hb-cta:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--hb-accent-text);outline-offset:2px}
+.hb-cta:disabled{opacity:.6;cursor:wait}
+
+/* layout */
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;padding:16px 20px;background:var(--hb-surface);border:1px solid var(--hb-border);border-radius:var(--hb-r-lg)}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{display:flex;align-items:center;height:36px;flex:none}
+.logo img{height:36px;width:auto;display:block}
+.wordmark{font:800 26px/1 var(--hb-font);letter-spacing:-0.04em;color:var(--hb-accent-text)}
+.wordmark i{font-style:normal;color:var(--hb-cta-from)}
+.vbar{width:1px;height:36px;background:var(--hb-border);flex:none}
+.apptitle{font:800 20px/26px var(--hb-font);color:var(--hb-title);margin:0;letter-spacing:-0.02em}
+.sub{color:var(--hb-muted);font-size:13px;line-height:18px}
+@media (max-width:520px){.vbar{display:none}.brand{flex-wrap:wrap;gap:8px}}
+nav.tabs{display:flex;gap:4px;padding:5px;background:var(--hb-chip);border-radius:var(--hb-r-pill);margin-bottom:24px;overflow-x:auto}
+.tab{flex:1;border:0;background:transparent;color:var(--hb-text-2);font:600 15px/22px var(--hb-font);padding:10px 16px;border-radius:var(--hb-r-pill);cursor:pointer;white-space:nowrap;letter-spacing:-0.02em}
+.tab[aria-selected="true"]{background:var(--hb-surface);color:var(--hb-title);box-shadow:0 1px 2px rgba(20,29,34,.08)}
+.view{display:none}
+@media (max-width:560px){nav.tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:16px}.tab{border-radius:12px;padding:9px 8px;font-size:14px}}
+.view.on{display:block}
+.stack{display:grid;gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+label.f{display:grid;gap:6px;font-weight:600;color:var(--hb-text);font-size:14px}
+input,textarea,select{font:400 15px/22px var(--hb-font);color:var(--hb-text);background:var(--hb-surface);border:1px solid var(--hb-border);border-radius:var(--hb-r-md);padding:11px 14px;width:100%;letter-spacing:-0.01em}
+::placeholder{color:var(--hb-muted);opacity:.8}
+.step{display:flex;align-items:center;gap:10px;font:700 16px/22px var(--hb-font);color:var(--hb-title);margin-top:4px}
+.step em{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--hb-accent-soft);color:var(--hb-accent-text);flex:none}
+.req{color:var(--hb-critical);font-weight:700;margin-left:2px}
+.reqnote{font-size:13px;color:var(--hb-text-2)}
+.invalid{border-color:var(--hb-critical)!important;outline:1px solid var(--hb-critical)}
+.cats.invalid,.cats.invalid .cat>span{outline:0;border-color:var(--hb-critical)!important}
+.bubble.pending{opacity:.65}
+.bubble .sending{font-size:11px;color:var(--hb-muted);margin-left:6px;font-weight:500}
+.linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--hb-surface);border:1px dashed var(--hb-border)}
+.linkbox select{width:auto;max-width:100%;padding:7px 10px;font-size:14px}
+.linknote{padding:8px 12px;border-radius:10px;background:#e6f2fa;color:var(--hb-link);font-weight:600;font-size:14px}
+.divider{height:1px;background:var(--hb-border);margin:4px 0}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--hb-accent-line);outline-offset:0;border-color:var(--hb-accent)}
+textarea{min-height:72px;resize:vertical}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+@media (max-width:520px){.cat>span{font-size:14px;padding:10px 12px;gap:8px}}
+.cat{position:relative;display:flex}
+.cat>span{flex:1}
+.cat input{position:absolute;opacity:0;pointer-events:none}
+.cat>span{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--hb-border);border-radius:12px;background:var(--hb-surface);cursor:pointer;font-weight:500;min-height:52px;color:var(--hb-text);transition:border-color .15s,background .15s}
+.cat>span:hover{border-color:var(--hb-accent-line)}
+.cat .ic{font-size:20px;line-height:1;flex:none}
+.cat input:checked+span{border-color:var(--hb-accent);background:var(--hb-accent-soft);color:var(--hb-accent-text);font-weight:700;box-shadow:inset 0 0 0 1px var(--hb-accent)}
+.cat input:focus-visible+span{outline:2px solid var(--hb-accent-text)}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:640px){.types{grid-template-columns:1fr}}
+.types .cat>span{flex-direction:column;align-items:flex-start;gap:4px;padding:16px}
+.types .cat b{font-size:16px;color:inherit}
+.types .cat small{font-size:13px;line-height:18px;color:var(--hb-text-2);font-weight:500}
+.drop{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px dashed var(--hb-border);border-radius:12px;background:var(--hb-raised);cursor:pointer;color:var(--hb-text-2)}
+.drop:hover{border-color:var(--hb-accent)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:2px solid var(--hb-accent-text)}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:var(--hb-r-pill);background:var(--hb-accent-soft);color:var(--hb-accent-text);font-weight:600;font-size:12px;max-width:100%}
+.fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.fchip button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px}
+.atts{display:flex;gap:8px;flex-wrap:wrap}
+.att{display:block;width:120px;height:90px;border-radius:10px;overflow:hidden;border:1px solid var(--hb-border);background:var(--hb-surface);text-decoration:none;color:var(--hb-text-2)}
+.att{position:relative}
+.att .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:12px}
+.att img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+.att.vid{display:grid;place-items:center;text-align:center;font-size:12px;padding:6px}
+.att.vid b{display:block;font-size:22px;color:var(--hb-accent-text)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hb-border);background:var(--hb-surface);color:var(--hb-text);font:600 14px/20px var(--hb-font);padding:9px 16px;border-radius:var(--hb-r-pill);cursor:pointer;letter-spacing:-0.01em}
+.btn:hover{background:var(--hb-raised)}
+.btn.primary{border:0;background:linear-gradient(90deg,var(--hb-cta-from),var(--hb-cta-to));color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.msg{padding:12px 16px;border-radius:12px;font-weight:500}
+.msg.err{background:var(--hb-critical-soft);color:var(--hb-critical-text)}
+.muted{color:var(--hb-muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* tickets */
+.ticket{padding:0;overflow:hidden}
+.ticket.overdue{border-color:var(--hb-critical)}
+.thead{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:16px 20px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit}
+.thead:focus-visible{outline:2px solid var(--hb-accent-text);outline-offset:-2px;border-radius:var(--hb-r-lg)}
+.tid{font-weight:600;color:var(--hb-text-2)}
+.ttitle{font:700 16px/22px var(--hb-font);color:var(--hb-title)}
+.meta{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:6px;font-size:14px;color:var(--hb-text-2)}
+.meta>span+span::before{content:"·";margin-right:12px;color:var(--hb-border)}
+.ttype{font:800 10px/13px var(--hb-font-label);letter-spacing:.08em;text-transform:uppercase;color:var(--hb-accent-text);margin-bottom:4px}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.st{font-weight:600}
+.st.Open{background:var(--hb-warm-soft);color:var(--hb-warm-text)}
+.st.InProgress{background:#e6f2fa;color:var(--hb-link)}
+.st.Resolved{background:var(--hb-success-soft);color:var(--hb-success-text)}
+
+.timer{font-weight:700;font-variant-numeric:tabular-nums}
+.timer.ok{background:var(--hb-accent-soft);color:var(--hb-accent-text)}
+.timer.warn{background:var(--hb-warning-soft);color:var(--hb-warning-text)}
+.timer.late{background:var(--hb-critical-soft);color:var(--hb-critical-text)}
+.timer.paused{background:var(--hb-chip);color:var(--hb-text-2)}
+.timer.done{background:var(--hb-success-soft);color:var(--hb-success-text)}
+.newreply{background:var(--hb-link);color:#fff}
+.tbody{border-top:1px solid var(--hb-border);padding:20px;display:grid;gap:12px;background:var(--hb-raised)}
+.desc{white-space:pre-wrap}
+.thread{display:grid;gap:8px}
+.bubble{max-width:85%;padding:10px 14px;border-radius:12px;background:var(--hb-surface);border:1px solid var(--hb-border)}
+.bubble.staff{justify-self:end;background:var(--hb-accent-soft);border-color:transparent}
+.bubble .who{font-size:13px;font-weight:700;color:var(--hb-text-2)}
+.bubble .when{font-size:11px;color:var(--hb-muted);margin-left:6px;font-weight:400}
+.bubble p{margin:2px 0 0;white-space:pre-wrap}
+.delaybox{border-radius:12px;padding:12px;background:var(--hb-critical-soft);color:var(--hb-critical-text);display:grid;gap:8px}
+.delaybox textarea{min-height:56px}
+.reasonnote{border-left:3px solid var(--hb-warm);padding:6px 10px;background:var(--hb-warm-soft);border-radius:0 8px 8px 0;color:var(--hb-text)}
+
+/* stats */
+.kgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.kgroup .stats{display:flex;gap:16px;margin-top:10px;flex-wrap:nowrap}
+.kgroup .stat{min-width:0}
+.kgroup .stat .v{font:800 28px/34px var(--hb-font);color:var(--hb-title);font-variant-numeric:tabular-nums}
+.kgroup .stat .v small{font-size:13px;font-weight:600;color:var(--hb-muted);margin-left:4px}
+.kgroup .stat .l{font-size:13px;color:var(--hb-text-2);margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.kpi .v{font:800 30px/38px var(--hb-font);color:var(--hb-title);font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;font-weight:600;color:var(--hb-muted)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(110px,180px) 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.bar .track{height:10px;background:var(--hb-chip);border-radius:var(--hb-r-pill);overflow:hidden}
+.bar .fill{height:100%;background:var(--hb-s1);border-radius:var(--hb-r-pill)}
+.bar .fill.late{background:var(--hb-s3)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--hb-border);vertical-align:top}
+th{font-weight:600;color:var(--hb-muted)}
+.seg{display:inline-flex;background:var(--hb-chip);border-radius:var(--hb-r-pill);padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:var(--hb-r-pill);font:600 13px var(--hb-font);color:var(--hb-text-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--hb-surface);color:var(--hb-title)}
+.empty{text-align:center;padding:32px 16px;color:var(--hb-muted)}
+.section-title{display:flex;align-items:center;gap:8px;margin:24px 0 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" id="logo"><img src="https://assets.habit.yoga/habuildassets/hbin-logo.png" alt="Habuild" onerror="this.outerHTML='<span class=&quot;wordmark&quot;>habuild</span>'"></div>
+      <div class="vbar" aria-hidden="true"></div>
+      <div><h1 class="apptitle">IT &amp; Infra Helpdesk</h1><div class="sub" id="hoursLine">Office hours 10 AM – 6 PM · IT issues resolved in 30 min</div></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-view="raise" aria-selected="true">Raise a ticket</button>
+    <button class="tab" role="tab" data-view="mine" aria-selected="false">My tickets</button>
+    <button class="tab" role="tab" data-view="admin" aria-selected="false">Admin</button>
+    <button class="tab" role="tab" data-view="manager" aria-selected="false">Manager reports</button>
+  </nav>
+
+  <!-- RAISE -->
+  <section class="view on" id="view-raise">
+    <div id="raiseDone"></div>
+    <form class="hb-card stack" id="raiseForm" novalidate>
+      <div class="row" style="justify-content:space-between"><div class="step"><em>1</em>What do you want to raise?<span class="req">*</span></div><span class="reqnote"><span class="req">*</span> Required</span></div>
+      <div class="types" id="types" role="radiogroup" aria-label="Ticket type">
+        <label class="cat"><input type="radio" name="type" value="IT Support" checked><span><b>💻 IT Support</b><small>Computer, mouse, internet… · 30 min</small></span></label>
+        <label class="cat"><input type="radio" name="type" value="Infra Issue"><span><b>🏢 Infra Issue</b><small>AC, lights, furniture, washroom…</small></span></label>
+        <label class="cat"><input type="radio" name="type" value="Suggestion"><span><b>💡 Suggestion</b><small>An idea to improve the office</small></span></label>
+      </div>
+      <div class="divider"></div>
+      <div class="step"><em>2</em><span id="raiseTitle">What's the problem?</span><span class="req" id="catReq">*</span></div>
+      <div class="cats" id="cats" role="radiogroup" aria-label="Issue type"></div>
+      <div class="divider"></div>
+      <div class="step"><em>3</em>Your details</div>
+      <div class="grid2">
+        <label class="f"><span>Your name<span class="req">*</span></span><input name="name" autocomplete="name" required></label>
+        <label class="f"><span>Mobile number<span class="req">*</span></span><input name="mobile" inputmode="numeric" maxlength="14" placeholder="10 digit" required></label>
+        <label class="f" id="pcField"><span id="pcLabel">PC number<span class="req">*</span></span><input name="pcNo" placeholder="e.g. PC-12"></label>
+        <label class="f" id="locField" hidden><span>Location / area <span class="muted" style="font-weight:500">(optional)</span></span><input name="location" placeholder="e.g. 2nd floor, meeting room"></label>
+        <label class="f"><span>Department<span class="req">*</span></span><input name="department" list="deptList" placeholder="e.g. Sales" required></label>
+      </div>
+      <datalist id="deptList"></datalist>
+      <div class="divider"></div>
+      <div class="step"><em>4</em>More details <span class="muted" style="font-weight:500;font-size:14px" id="descOpt">(optional)</span></div>
+      <label class="f"><span id="descLabel">Describe the issue</span><textarea name="description" placeholder="Briefly describe what's happening…"></textarea></label>
+      <div class="f" style="display:grid;gap:6px">
+        <span style="font-weight:600;color:var(--hb-text-2);font-size:13px">Photo / video (optional)</span>
+        <label class="drop"><input type="file" id="fileInput" accept="image/*,video/*" multiple>
+          <span style="font-size:22px" aria-hidden="true">📎</span>
+          <span><b style="color:var(--hb-text)">Add photo or video</b><br><small class="muted">Up to 3 files · max 20 MB each</small></span></label>
+        <div class="row" id="fileList"></div>
+      </div>
+      <div id="raiseErr"></div>
+      <div class="row"><button class="hb-cta" type="submit" id="raiseBtn">Raise ticket</button>
+        <span class="muted" id="raiseNote">Dipesh will resolve it within 30 min (office hours).</span></div>
+    </form>
+  </section>
+
+  <!-- MINE -->
+  <section class="view" id="view-mine">
+    <form class="hb-card row" id="mineForm" style="margin-bottom:16px">
+      <label class="f" style="flex:1;min-width:200px">Enter your mobile number<input name="mobile" inputmode="numeric" maxlength="14" placeholder="10 digit"></label>
+      <button class="btn primary" type="submit" style="align-self:end;padding:11px 18px">View tickets</button>
+    </form>
+    <div id="mineList" class="stack"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="view" id="view-admin">
+    <div id="adminGate"></div>
+    <div id="adminBody" hidden>
+      <div class="kpis" id="adminKpis"></div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="seg" id="adminFilter">
+          <button data-f="active" aria-pressed="true">Pending</button>
+          <button data-f="Open" aria-pressed="false">Open</button>
+          <button data-f="In Progress" aria-pressed="false">In progress</button>
+          <button data-f="Resolved" aria-pressed="false">Resolved</button>
+          <button data-f="all" aria-pressed="false">All</button>
+        </div>
+        <div class="seg" id="adminType"></div>
+        <span class="spacer"></span>
+        <input id="adminSearch" placeholder="Search…" style="max-width:150px">
+        <button class="btn" id="adminRefresh" type="button">Refresh</button>
+        <button class="btn" type="button" data-logout>Logout</button>
+      </div>
+      <div id="adminList" class="stack"></div>
+    </div>
+  </section>
+
+  <!-- MANAGER -->
+  <section class="view" id="view-manager">
+    <div id="mgrGate"></div>
+    <div id="mgrBody" hidden>
+      <div class="row" style="margin-bottom:12px;justify-content:space-between">
+        <h2 style="margin:0">Manager dashboard</h2>
+        <div class="row"><button class="btn primary" id="taskOpen" type="button">+ Assign a task</button><button class="btn" id="mgrRefresh" type="button">Refresh</button><button class="btn" type="button" data-logout>Logout</button></div>
+      </div>
+      <div class="row" style="margin-bottom:16px">
+        <div class="seg" id="mgrRange">
+          <button data-r="today" aria-pressed="false">Today</button>
+          <button data-r="7" aria-pressed="true">7 days</button>
+          <button data-r="30" aria-pressed="false">30 days</button>
+          <button data-r="all" aria-pressed="false">All</button>
+        </div>
+        <div class="seg" id="mgrType">
+          <button data-t="all" aria-pressed="true">All types</button>
+          <button data-t="IT Support" aria-pressed="false">IT Support</button>
+          <button data-t="Infra Issue" aria-pressed="false">Infra</button>
+          <button data-t="Suggestion" aria-pressed="false">Suggestions</button>
+          <button data-t="tasks" aria-pressed="false">Tasks</button>
+        </div>
+      </div>
+      <div id="taskDone"></div>
+      <form class="hb-card stack" id="taskForm" hidden novalidate style="margin-bottom:16px">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Assign a task</h2><span class="reqnote"><span class="req">*</span> Required</span></div>
+        <div class="step"><em>1</em>Which team?<span class="req">*</span></div>
+        <div class="types" style="grid-template-columns:1fr 1fr">
+          <label class="cat"><input type="radio" name="team" value="IT" checked><span><b>💻 IT team</b><small>Goes to Dipesh</small></span></label>
+          <label class="cat"><input type="radio" name="team" value="Infra"><span><b>🏢 Infra team</b><small>Goes to the infra team</small></span></label>
+        </div>
+        <div class="divider"></div>
+        <div class="step"><em>2</em>What needs to be done?</div>
+        <label class="f"><span>Task<span class="req">*</span></span><input name="title" maxlength="120" placeholder="e.g. Set up 3 new PCs for the Sales team"></label>
+        <label class="f"><span>Details <span class="muted" style="font-weight:500">(optional)</span></span><textarea name="description" placeholder="Anything they should know…"></textarea></label>
+        <label class="f"><span>Location / PC <span class="muted" style="font-weight:500">(optional)</span></span><input name="location" maxlength="80" placeholder="e.g. 2nd floor, PC-12"></label>
+        <div class="divider"></div>
+        <div class="step"><em>3</em>Time given<span class="req">*</span></div>
+        <div class="cats" id="deadlines" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))"></div>
+        <div class="muted" id="duePreview" style="font-size:14px">Counted in office hours (10 AM – 6 PM, Mon–Sat). 1 day = 8 office hours.</div>
+        <div id="taskErr"></div>
+        <div class="row"><button class="hb-cta" type="submit" id="taskBtn">Assign task</button><button class="btn" type="button" id="taskCancel">Cancel</button></div>
+      </form>
+      <div class="kgroups" id="mgrKpis"></div>
+      <div class="grid2">
+        <div class="hb-card"><div class="hb-label">Issue type</div><h3 style="margin:4px 0 12px">Most common issues</h3><div class="bars" id="barCat"></div></div>
+        <div class="hb-card"><div class="hb-label">Department</div><h3 style="margin:4px 0 12px">Department-wise tickets</h3><div class="bars" id="barDept"></div></div>
+        <div class="hb-card"><div class="hb-label">PC</div><h3 style="margin:4px 0 12px">PCs with the most IT issues</h3><div class="bars" id="barPc"></div></div>
+        <div class="hb-card"><div class="hb-label">Daily</div><h3 style="margin:4px 0 12px">Daily tickets (late = missed the deadline)</h3><div class="bars" id="barDay"></div></div>
+      </div>
+      <div class="section-title"><h3>Late tickets &amp; tasks · delay reasons</h3></div>
+      <div class="hb-card" style="overflow-x:auto"><table><thead><tr><th>Ticket</th><th>Issue</th><th>Raised by</th><th>Raised</th><th>Time taken</th><th>Reason</th></tr></thead><tbody id="lateTable"></tbody></table></div>
+      <div class="section-title"><h3>All tickets</h3><span class="muted">(click a ticket to see details and replies)</span></div>
+      <div id="mgrList" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------------- config & helpers ---------------- */
+const IST = 5.5 * 3600e3, DAY = 864e5;
+let CFG = { itCategories: [], infraCategories: [], holidays: [], officeStartMin: 600, officeEndMin: 1080, workDays: [1,2,3,4,5,6], slaMinutes: 30 };
+let HOLI = {};
+let clockSkew = 0;
+const now = () => Date.now() + clockSkew;
+const CAT_ICON = { 'CPU / System error':'🖥️', 'Mouse not working':'🖱️', 'Keyboard not working':'⌨️', 'Mouse pad needed':'🟫',
+  'Headphone not working':'🎧', 'System is very slow':'🐢', 'Internet not working':'📶', 'Other':'🛠️',
+  'AC / Cooling':'❄️', 'Lights / Fans':'💡', 'Electricity / Power backup':'🔌', 'Furniture (chair / desk)':'🪑', 'Washroom / Water':'🚰',
+  'Cleanliness':'🧹', 'Pantry / Kitchen':'☕', 'Other infra issue':'🏢', 'Suggestion':'💡' };
+const TYPE_CHIP = { 'IT Support':'💻 IT', 'Infra Issue':'🏢 Infra', 'Suggestion':'💡 Suggestion' };
+const isIT = t => t.type === 'IT Support';
+const isTask = t => t.type === 'IT Task' || t.type === 'Infra Task';
+const famIT = t => t.type === 'IT Support' || t.type === 'IT Task';
+const TYPE_LABEL = { 'IT Task':'IT Task · from Manager', 'Infra Task':'Infra Task · from Manager' };
+function addOfficeMs(start, ms) {
+  let left = ms;
+  for (let d = dayStart(start), i = 0; i < 400; d += DAY, i++) {
+    if (!isWork(d)) continue;
+    const ws = Math.max(start, d + CFG.officeStartMin * 6e4), we = d + CFG.officeEndMin * 6e4;
+    if (ws >= we) continue;
+    if (left <= we - ws) return ws + left;
+    left -= we - ws;
+  }
+  return start + ms;
+}
+function ago(ms) { const m = Math.max(0, Math.round(ms / 6e4)); if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 24) return h + 'h'; return Math.round(h / 24) + 'd'; }
+
+/* ===== SETTING (only for GitHub Pages / any other website): paste your Apps Script Web app URL (ending in /exec) between the quotes ===== */
+const API_URL = '';
+
+/* Inside Apps Script the page talks to the server with google.script.run.
+   Hosted anywhere else (GitHub Pages) it uses the JSON API at API_URL (doPost in Code.gs). */
+const IN_APPS_SCRIPT = !!(window.google && google.script && google.script.run);
+const NET_ERR = 'Could not reach the server. Please check your internet and try again.';
+function api(name, ...args) {
+  if (IN_APPS_SCRIPT) {
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error((e && e.message) || String(e))))[name](...args));
+  }
+  if (API_URL.indexOf('https://') !== 0) return Promise.reject(new Error('Setup needed: API_URL is not set in index.html.'));
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 90000);
+  return fetch(API_URL, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: name, args: args }), redirect: 'follow', credentials: 'omit', signal: ctl.signal
+  }).then(r => r.json(), () => { throw new Error(NET_ERR); })
+    .then(d => { if (d && d.ok) return d.result; throw new Error((d && d.error) || 'Unknown server error.'); },
+          e => { throw (e && e.message === NET_ERR) ? e : new Error(NET_ERR); })
+    .finally(() => clearTimeout(timer));
+}
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (ms, opt) => ms ? new Date(ms).toLocaleString('en-IN', Object.assign({ timeZone:'Asia/Kolkata', day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }, opt || {})) : '';
+const fmtTime = ms => new Date(ms).toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'numeric', minute:'2-digit' });
+const dkey = ms => { const d = new Date(ms + IST); return d.toISOString().slice(0, 10); };
+const dayStart = ms => ms - (((ms + IST) % DAY) + DAY) % DAY;
+const isWork = d => CFG.workDays.includes(new Date(d + IST).getUTCDay()) && !HOLI[dkey(d)];
+function officeMs(a, b) {
+  if (b <= a) return 0; let t = 0;
+  for (let d = dayStart(a), i = 0; d < b && i < 2000; d += DAY, i++) {
+    if (!isWork(d)) continue;
+    const s = Math.max(a, d + CFG.officeStartMin * 6e4), e = Math.min(b, d + CFG.officeEndMin * 6e4);
+    if (e > s) t += e - s;
+  }
+  return t;
+}
+function inOffice(ms) { const d = dayStart(ms), m = (ms - d) / 6e4; return isWork(d) && m >= CFG.officeStartMin && m < CFG.officeEndMin; }
+const mins = ms => Math.round(ms / 6e4);
+function dur(m) { m = Math.max(0, Math.round(m)); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return h + 'h' + (r ? ' ' + r + 'm' : ''); }
+function mmss(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+function timerInfo(t) {
+  if (t.linkedTo) return t.status === 'Resolved' ? { cls:'done', text:'✓ Fixed with ' + t.linkedTo } : { cls:'paused', text:'🔗 Same issue as ' + t.linkedTo };
+  if (isIT(t) && t.status !== 'Resolved' && !t.dueAt) return { cls:'paused', text:'⏳ In queue · #' + (t.queuePos || '?') };
+  if (!t.dueAt) {
+    if (t.status === 'Resolved') return { cls:'done', text:'✓ Done in ' + ago(t.resolvedAt - t.createdAt) };
+    return { cls:'paused', text:'🕒 Open for ' + ago(now() - t.createdAt) };
+  }
+  if (t.status === 'Resolved') {
+    const m = t.resolutionMins != null ? t.resolutionMins : mins(officeMs(t.createdAt, t.resolvedAt));
+    return t.delayed ? { cls:'late', text:'Late · ' + dur(m) } : { cls:'done', text:'✓ Solved in ' + dur(m) };
+  }
+  const n = now();
+  if (n >= t.dueAt) return { cls:'late', text:'⚠ Overdue · ' + dur(mins(officeMs(t.dueAt, n))), overdue:true };
+  const left = officeMs(n, t.dueAt);
+  const leftTxt = left >= 60 * 6e4 ? dur(mins(left)) : mmss(left);
+  if (!inOffice(n)) return { cls:'paused', text:'⏸ ' + leftTxt + ' left · office closed' };
+  const warnAt = isTask(t) ? Math.max(10 * 6e4, Math.min(60 * 6e4, officeMs(t.createdAt, t.dueAt) * 0.2)) : 10 * 6e4;
+  return { cls: left < warnAt ? 'warn' : 'ok', text: '⏱ ' + leftTxt + ' left' };
+}
+function tickTimers() {
+  document.querySelectorAll('[data-timer]').forEach(el => {
+    const t = TICKETS_BY_ID[el.dataset.timer]; if (!t) return;
+    const i = timerInfo(t); el.className = 'hb-chip timer ' + i.cls; el.textContent = i.text;
+    const card = el.closest('.ticket'); if (card) card.classList.toggle('overdue', !!i.overdue);
+  });
+}
+
+/* ---------------- state ---------------- */
+let TICKETS_BY_ID = {};
+const open = new Set(), drafts = {};
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const sess = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+let staff = { pw: sess.get('pw'), role: sess.get('role'), scopes: JSON.parse(sess.get('scopes') || '[]') };
+let allTickets = [], mineTickets = [];
+let sending = 0;
+
+/* ---------------- tabs ---------------- */
+let current = 'raise';
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+function show(v) {
+  current = v;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'view-' + v));
+  if (v === 'mine') loadMine();
+  if (v === 'admin' || v === 'manager') renderGate(v);
+}
+
+/* ---------------- ticket card ---------------- */
+function attLink(a) {
+  const id = encodeURIComponent(a.id), url = 'https://drive.google.com/file/d/' + id + '/view';
+  return /^image\//.test(a.mime)
+    ? `<a class="att" href="${url}" target="_blank" rel="noopener" title="${esc(a.name)}"><span class="ph">🖼️ Photo</span><img src="https://drive.google.com/thumbnail?id=${id}&sz=w320" alt="" loading="lazy" onerror="this.remove()"></a>`
+    : `<a class="att vid" href="${url}" target="_blank" rel="noopener" title="${esc(a.name)}"><span><b>▶</b>Video</span></a>`;
+}
+const LINK_WINDOW = 60 * 6e4;
+function linkBox(t) {
+  if (!isIT(t) || t.status === 'Resolved' || t.linkedTo || (t.linked && t.linked.length)) return '';
+  const cands = allTickets.filter(x => isIT(x) && x.id !== t.id && x.status !== 'Resolved' && !x.linkedTo && x.category === t.category && Math.abs(x.createdAt - t.createdAt) <= LINK_WINDOW);
+  if (!cands.length) return '';
+  return `<div class="linkbox"><span>🔗 Same issue as another ticket?</span>
+    <select data-linksel="${t.id}">${cands.map(x => `<option value="${esc(x.id)}">${esc(x.id)} · ${esc(x.category)} · ${esc(x.name)}</option>`).join('')}</select>
+    <button class="btn" data-act="link" data-id="${t.id}">Link</button><small class="muted">Linked tickets close together.</small></div>`;
+}
+function ticketCard(t, mode) {
+  const ti = timerInfo(t), isOpen = open.has(t.id);
+  const unread = (mode !== 'user' && t.lastReplyBy === 'user' && t.replies.length) || (mode === 'user' && (t.lastReplyBy === 'admin' || t.lastReplyBy === 'manager'));
+  const n = now(); const lateNow = !!t.dueAt && t.status !== 'Resolved' && n >= t.dueAt;
+  let body = '';
+  if (isOpen) {
+    const thread = t.replies.map(r => `<div class="bubble ${r.role === 'user' ? '' : 'staff'} ${r.pending ? 'pending' : ''}"><div class="who">${esc(r.author)}${r.pending ? '<span class="sending">Sending…</span>' : `<span class="when">${fmt(r.at)}</span>`}</div><p>${esc(r.message)}</p></div>`).join('');
+    let actions = '';
+    if (mode === 'admin') {
+      const btns = [];
+      if (t.status === 'Open') btns.push(`<button class="btn" data-act="start" data-id="${t.id}">▶ Start work (In Progress)</button>`);
+      if (t.status !== 'Resolved' && !t.linkedTo) btns.push(`<button class="btn primary" data-act="resolve" data-id="${t.id}">✓ Mark as resolved${t.linked && t.linked.length ? ` (+${t.linked.length} linked)` : ''}</button>`);
+      if (t.linkedTo && t.status !== 'Resolved') btns.push(`<button class="btn" data-act="unlink" data-id="${t.id}">✂ Unlink</button>`);
+      if (t.status === 'Resolved') btns.push(`<button class="btn" data-act="reopen" data-id="${t.id}">↺ Reopen</button>`);
+      const needReason = lateNow || (t.status === 'Resolved' && t.delayed);
+      actions = (needReason ? `<div class="delaybox"><b>Deadline crossed — please add a delay reason${t.status === 'Resolved' ? '' : ' (required before resolving)'}</b>
+        <textarea data-reason="${t.id}" placeholder="e.g. Had to get a new cable / ISP-side outage…">${esc(drafts['r' + t.id] != null ? drafts['r' + t.id] : t.delayReason)}</textarea>
+        <div><button class="btn" data-act="reason" data-id="${t.id}">Save reason</button></div></div>` : '')
+        + `<div class="row">${btns.join('')}</div>` + linkBox(t);
+    }
+    body = `<div class="tbody">
+      <div class="row muted" style="font-size:13px"><span>${isTask(t) ? 'Assigned' : 'Raised'} ${fmt(t.createdAt)}</span>${t.timeGiven ? `<span>· Time given: ${esc(t.timeGiven)}</span>` : ''}${t.workStartAt && isIT(t) && !t.linkedTo ? `<span>· Clock started ${fmt(t.workStartAt)}${t.waitMins ? ` (waited ${dur(t.waitMins)} in queue)` : ''}</span>` : ''}${t.dueAt ? `<span>· Due ${fmt(t.dueAt)}</span>` : isIT(t) ? '' : '<span>· We will fix this as soon as possible</span>'}${t.resolvedAt ? `<span>· Resolved ${fmt(t.resolvedAt)}</span>` : ''}</div>
+      ${t.linkedTo ? `<div class="linknote">🔗 Same issue as ${esc(t.linkedTo)} — this ticket closes together with it.</div>` : ''}
+      ${t.linked && t.linked.length ? `<div class="linknote">🔗 Linked tickets: ${t.linked.map(esc).join(', ')} — they close together with this one.</div>` : ''}
+      ${isIT(t) && t.status !== 'Resolved' && !t.dueAt && !t.linkedTo ? `<div class="linknote" style="background:var(--hb-chip);color:var(--hb-text-2)">⏳ Position #${t.queuePos} in the IT queue. The ${CFG.slaMinutes}-minute clock starts when the tickets before it are resolved.</div>` : ''}
+      ${t.description ? `<div class="desc">${esc(t.description)}</div>` : ''}
+      ${(t.attachments || []).length ? `<div class="atts">${t.attachments.map(attLink).join('')}</div>` : ''}
+      ${t.delayReason && !(mode === 'admin') ? `<div class="reasonnote"><b>Delay reason:</b> ${esc(t.delayReason)}</div>` : ''}
+      ${actions}
+      <div class="hb-label">Conversation</div>
+      <div class="thread">${thread || '<span class="muted">No replies yet.</span>'}</div>
+      <div class="row"><textarea data-draft="${t.id}" placeholder="${mode === 'user' ? 'Write a reply…' : 'Write a reply (visible to the team member)…'}" style="flex:1;min-height:44px">${esc(drafts[t.id] || '')}</textarea>
+        <button class="btn primary" data-act="reply" data-id="${t.id}">Send</button></div>
+    </div>`;
+  }
+  return `<article class="hb-card ticket ${ti.overdue ? 'overdue' : ''}">
+    <button class="thead" data-toggle="${t.id}" aria-expanded="${isOpen}">
+      <div><div class="ttype">${esc(TYPE_LABEL[t.type] || t.type)}</div>
+        <div class="ttitle">${isTask(t) ? '📋' : (CAT_ICON[t.category] || '')} ${esc(t.category === 'Suggestion' ? (t.description.length > 70 ? t.description.slice(0, 70) + '…' : t.description) : t.category)}</div>
+        <div class="meta"><span class="tid">${esc(t.id)}</span>${isTask(t) ? (t.dueAt ? `<span>Due ${fmt(t.dueAt)}</span>` : '') : `<span>${esc(t.name)}</span>`}${t.pcNo ? `<span>${esc(t.pcNo)}</span>` : ''}${t.location ? `<span>📍 ${esc(t.location)}</span>` : ''}${isTask(t) ? '' : `<span>${esc(t.department)}</span>`}${(t.attachments || []).length ? `<span>📎 ${t.attachments.length}</span>` : ''}${t.replies.length ? `<span>💬 ${t.replies.length}</span>` : ''}</div>
+        ${unread ? `<div style="margin-top:8px"><span class="hb-chip newreply">● New reply</span></div>` : ''}</div>
+      <div class="right"><span class="hb-chip st ${t.status.replace(/\s/g, '')}">${esc(t.status)}</span><span class="hb-chip timer ${ti.cls}" data-timer="${t.id}">${ti.text}</span></div>
+    </button>${body}</article>`;
+}
+
+function wireList(el, mode, reload) {
+  el.addEventListener('click', async e => {
+    const tg = e.target.closest('[data-toggle]');
+    if (tg) { const id = tg.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); reload(false); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    b.disabled = true;
+    try {
+      if (act === 'reply') {
+        // show the message instantly, send it in the background
+        const txt = (drafts[id] || '').trim(); if (!txt) { b.disabled = false; return; }
+        const t = (mode === 'user' ? mineTickets : allTickets).find(x => x.id === id);
+        const author = mode === 'user' ? t.name : staff.role === 'manager' ? 'Manager' : (famIT(t) ? 'Dipesh (IT)' : 'Infra Team');
+        const msg = { at: now(), author, role: mode === 'user' ? 'user' : staff.role, message: txt, pending: true };
+        t.replies.push(msg); t.lastReplyBy = msg.role; drafts[id] = '';
+        reload(false); sending++;
+        try {
+          if (mode === 'user') await api('addUserReply', id, store.get('mobile'), txt);
+          else await api('addStaffReply', staff.pw, id, txt);
+          msg.pending = false; msg.at = now();
+        } catch (err) {
+          t.replies.splice(t.replies.indexOf(msg), 1); drafts[id] = txt; alert('Message not sent: ' + err.message);
+        } finally { sending--; }
+        reload(false); return;
+      } else {
+        const reason = act === 'link' ? el.querySelector(`[data-linksel="${id}"]`).value
+          : (drafts['r' + id] != null ? drafts['r' + id] : (TICKETS_BY_ID[id] || {}).delayReason || '').trim();
+        await api('updateTicket', staff.pw, id, act, reason);
+        delete drafts['r' + id];
+      }
+      await reload(true);
+    } catch (err) { alert(err.message); b.disabled = false; }
+  });
+  el.addEventListener('input', e => {
+    if (e.target.dataset.draft) drafts[e.target.dataset.draft] = e.target.value;
+    if (e.target.dataset.reason) drafts['r' + e.target.dataset.reason] = e.target.value;
+  });
+}
+function index(list) { list.forEach(t => TICKETS_BY_ID[t.id] = t); }
+const typing = el => el.contains(document.activeElement) && /TEXTAREA|INPUT/.test(document.activeElement.tagName);
+
+/* ---------------- raise ---------------- */
+let raiseType = 'IT Support';
+function renderRaiseType() {
+  const f = $('#raiseForm'); raiseType = f.querySelector('input[name=type]:checked').value;
+  const cats = raiseType === 'IT Support' ? CFG.itCategories : raiseType === 'Infra Issue' ? CFG.infraCategories : [];
+  $('#cats').innerHTML = cats.map(c => `<label class="cat"><input type="radio" name="category" value="${esc(c)}"><span><span class="ic" aria-hidden="true">${CAT_ICON[c] || '🛠️'}</span>${esc(c)}</span></label>`).join('');
+  $('#cats').hidden = !cats.length;
+  const it = raiseType === 'IT Support', sug = raiseType === 'Suggestion';
+  $('#raiseTitle').textContent = it ? "What's the IT problem?" : sug ? 'Share your suggestion' : "What's the infra problem?";
+  $('#pcField').hidden = sug; $('#pcLabel').innerHTML = it ? 'PC number<span class="req">*</span>' : 'PC number <span class="muted" style="font-weight:500">(optional)</span>';
+  $('#catReq').hidden = sug;
+  $('#locField').hidden = it;
+  $('#descLabel').innerHTML = sug ? 'Your suggestion<span class="req">*</span>' : 'Describe the issue';
+  $('#descOpt').textContent = sug ? '' : '(optional)';
+  f.description.placeholder = sug ? 'What should we improve, and how?' : "Briefly describe what's happening…";
+  $('#raiseBtn').textContent = sug ? 'Submit suggestion' : 'Raise ticket';
+  $('#raiseNote').textContent = it ? 'Dipesh resolves tickets one by one in order — 30 min each, office hours. Your clock starts when the tickets before yours are done.' : sug ? 'The team will review it and reply here.' : 'We will fix this as soon as possible.';
+}
+const UP_MAX_FILES = 3, UP_MAX_MB = 20;
+let pickedFiles = [];
+function renderFiles() {
+  $('#fileList').innerHTML = pickedFiles.map((f, i) => `<span class="fchip">${f.type.startsWith('video') ? '🎬' : '🖼️'}<span>${esc(f.name)}</span><small>${(f.size / 1048576).toFixed(1)} MB</small><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('');
+}
+$('#fileInput').addEventListener('change', e => {
+  const errs = [];
+  [...e.target.files].forEach(f => {
+    if (!/^(image|video)\//.test(f.type)) errs.push(f.name + ': only photos and videos allowed');
+    else if (f.size > UP_MAX_MB * 1048576) errs.push(f.name + ': larger than ' + UP_MAX_MB + ' MB');
+    else if (pickedFiles.length >= UP_MAX_FILES) errs.push('Maximum ' + UP_MAX_FILES + ' files');
+    else pickedFiles.push(f);
+  });
+  e.target.value = ''; renderFiles();
+  $('#raiseErr').innerHTML = errs.length ? `<div class="msg err">${esc([...new Set(errs)].join(' · '))}</div>` : '';
+});
+$('#fileList').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { pickedFiles.splice(Number(b.dataset.rm), 1); renderFiles(); } });
+const toBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('Could not read ' + f.name)); r.readAsDataURL(f); });
+
+function initRaise() {
+  const f = $('#raiseForm');
+  f.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => { $('#raiseErr').innerHTML = ''; renderRaiseType(); }));
+  renderRaiseType();
+  ['name', 'mobile', 'pcNo', 'department'].forEach(k => { const v = store.get(k); if (v) f[k].value = v; });
+  const depts = JSON.parse(store.get('depts') || '[]');
+  $('#deptList').innerHTML = depts.map(d => `<option value="${esc(d)}">`).join('');
+}
+$('#raiseForm').addEventListener('input', e => { const el = e.target.closest('.invalid') || (e.target.name === 'category' && $('#cats')); if (el) el.classList.remove('invalid'); });
+$('#raiseForm').addEventListener('change', e => { if (e.target.name === 'category') $('#cats').classList.remove('invalid'); });
+['input', 'change'].forEach(ev => $('#raiseForm').addEventListener(ev, () => { if ($('#raiseErr .msg') && !$('#raiseForm .invalid') && /required/.test($('#raiseErr').textContent)) $('#raiseErr').innerHTML = ''; }));
+$('#raiseForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f).entries());
+  const err = m => $('#raiseErr').innerHTML = m ? `<div class="msg err">${esc(m)}</div>` : '';
+  const it = data.type === 'IT Support', sug = data.type === 'Suggestion';
+  data.mobile = (data.mobile || '').replace(/\D/g, '').slice(-10);
+  if (sug) { data.pcNo = ''; data.category = 'Suggestion'; }
+  f.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+  const bad = [];
+  if (!data.category) bad.push(['#cats', 'issue type']);
+  if (!(data.name || '').trim()) bad.push(['[name=name]', 'name']);
+  if (data.mobile.length !== 10) bad.push(['#raiseForm [name=mobile]', '10-digit mobile number']);
+  if (it && !(data.pcNo || '').trim()) bad.push(['[name=pcNo]', 'PC number']);
+  if (!(data.department || '').trim()) bad.push(['[name=department]', 'department']);
+  if (sug && !(data.description || '').trim()) bad.push(['[name=description]', 'suggestion']);
+  if (bad.length) {
+    bad.forEach(([sel]) => $(sel).classList.add('invalid'));
+    const first = $(bad[0][0]); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (first.focus && first.tagName !== 'DIV') first.focus({ preventScroll: true });
+    return err('Please fill the required fields: ' + bad.map(b => b[1]).join(', ') + '.');
+  }
+  err(''); const btn = $('#raiseBtn'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const r = await api('createTicket', data);
+    const failed = [];
+    for (let i = 0; i < pickedFiles.length; i++) {
+      const fl = pickedFiles[i];
+      btn.textContent = `Uploading file ${i + 1} of ${pickedFiles.length}…`;
+      try { await api('uploadAttachment', r.id, data.mobile, fl.name, fl.type, await toBase64(fl)); }
+      catch (x) { failed.push(fl.name + ' (' + x.message + ')'); }
+    }
+    const uploaded = pickedFiles.length - failed.length;
+    pickedFiles = []; renderFiles();
+    ['name', 'mobile', 'department'].forEach(k => store.set(k, data[k])); if (data.pcNo) store.set('pcNo', data.pcNo);
+    const depts = new Set(JSON.parse(store.get('depts') || '[]')); depts.add(data.department); store.set('depts', JSON.stringify([...depts]));
+    f.description.value = ''; f.location.value = ''; f.querySelectorAll('input[name=category]').forEach(i => i.checked = false);
+    const outside = !inOffice(now());
+    const line = it ? (r.queuePos > 1
+        ? `You are <b>#${r.queuePos} in the queue</b>. Dipesh will pick it up right after the tickets before yours. Track it in My tickets.`
+        : `Expected resolution by <b>${fmt(r.dueAt)}</b>.${outside ? ' (Outside office hours — the timer starts at 10 AM.)' : ''}`)
+      : sug ? 'Thank you! The team will review your suggestion and reply here.' : 'We will fix this as soon as possible. You can track it in My tickets.';
+    $('#raiseDone').innerHTML = `<div class="hb-card hb-card--teal stack" style="margin-bottom:16px">
+      <div class="hb-label" style="color:var(--hb-accent-text)">${sug ? 'Suggestion submitted' : 'Ticket raised'}</div>
+      <h2 style="margin:0">${esc(r.id)} · ${it ? 'sent to IT' : sug ? 'received' : 'sent to Infra team'} ✓</h2>
+      <div>${line}</div>
+      ${uploaded ? `<div class="muted">📎 ${uploaded} file${uploaded > 1 ? 's' : ''} attached.</div>` : ''}
+      ${failed.length ? `<div class="msg err">Ticket was raised, but these files could not be uploaded: ${esc(failed.join(', '))}</div>` : ''}
+      <div><button class="btn primary" type="button" id="goMine">View my tickets</button></div></div>`;
+    $('#goMine').onclick = () => show('mine');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (x) { err(x.message); }
+  btn.disabled = false; btn.textContent = label;
+});
+
+/* ---------------- mine ---------------- */
+$('#mineForm').addEventListener('submit', e => {
+  e.preventDefault(); const m = e.target.mobile.value.replace(/\D/g, '').slice(-10);
+  if (m.length !== 10) { $('#mineList').innerHTML = '<div class="msg err">Please enter a 10-digit mobile number.</div>'; return; }
+  store.set('mobile', m); loadMine(true);
+});
+async function loadMine(fetch = true) {
+  const m = store.get('mobile'); const list = $('#mineList');
+  if (!m) { list.innerHTML = '<div class="empty">Enter the mobile number you used when raising the ticket.</div>'; return; }
+  $('#mineForm').mobile.value = m;
+  if (fetch) {
+    if (!mineTickets.length) list.innerHTML = '<div class="empty">Loading…</div>';
+    try { mineTickets = await api('getMyTickets', m); index(mineTickets); } catch (e) { list.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  }
+  list.innerHTML = mineTickets.length ? mineTickets.map(t => ticketCard(t, 'user')).join('') : '<div class="empty">No tickets found for this number.</div>';
+}
+wireList($('#mineList'), 'user', f => loadMine(f));
+
+/* ---------------- staff login ---------------- */
+function renderGate(v) {
+  const need = v === 'admin' ? ['admin'] : ['manager'];
+  const ok = staff.pw && need.includes(staff.role);
+  const gate = $(v === 'admin' ? '#adminGate' : '#mgrGate'), body = $(v === 'admin' ? '#adminBody' : '#mgrBody');
+  body.hidden = !ok;
+  if (ok) { gate.innerHTML = ''; loadAll(true); return; }
+  gate.innerHTML = `<form class="hb-card stack" style="max-width:380px;margin:24px auto">
+    <h3>${v === 'admin' ? 'Admin login (IT / Infra)' : 'Manager login'}</h3>
+    <label class="f">Password<input type="password" name="pw" autocomplete="current-password" required></label>
+    <div class="gerr"></div><button class="hb-cta">Login</button></form>`;
+  gate.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const pw = e.target.pw.value;
+    try {
+      const r = await api('login', pw);
+      if (!need.includes(r.role)) throw new Error('This password is not valid for this section.');
+      staff = { pw, role: r.role, scopes: r.scopes }; sess.set('pw', pw); sess.set('role', r.role); sess.set('scopes', JSON.stringify(r.scopes)); adminType = 'all'; renderGate(v);
+    } catch (x) { gate.querySelector('.gerr').innerHTML = `<div class="msg err">${esc(x.message)}</div>`; }
+  };
+}
+document.querySelectorAll('[data-logout]').forEach(b => b.onclick = () => { staff = {}; sess.set('pw', null); sess.set('role', null); sess.set('scopes', null); renderGate(current); });
+
+async function loadAll(fetch) {
+  if (fetch) {
+    try { allTickets = await api('getAllTickets', staff.pw); index(allTickets); }
+    catch (e) { alert(e.message); return; }
+  }
+  if (current === 'admin') renderAdmin(); else if (current === 'manager') renderManager();
+}
+
+/* ---------------- admin ---------------- */
+let adminFilter = 'active';
+$('#adminFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; adminFilter = b.dataset.f;
+  $('#adminFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderAdmin(); });
+$('#adminSearch').addEventListener('input', () => renderAdmin());
+$('#adminRefresh').onclick = () => loadAll(true);
+function kpi(label, value, sub) { return `<div class="hb-card kpi"><div class="hb-label">${label}</div><div class="v">${value}${sub ? ` <small>${sub}</small>` : ''}</div></div>`; }
+let adminType = 'all';
+$('#adminType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; adminType = b.dataset.t; renderAdmin(); });
+const sortKey = t => (isIT(t) && !t.dueAt && t.queuePos) ? 1e15 + t.queuePos : t.linkedTo ? 2e15 + t.createdAt : (t.dueAt || t.createdAt);
+function renderAdmin() {
+  const n = now(), today = dkey(n);
+  const sc = staff.scopes || [];
+  const types = [['all', 'All types']].concat(sc.includes('IT') ? [['IT Support', 'IT Support'], ['IT Task', 'IT tasks']] : [], sc.includes('Infra') ? [['Infra Issue', 'Infra'], ['Suggestion', 'Suggestions'], ['Infra Task', 'Infra tasks']] : []);
+  if (!types.some(x => x[0] === adminType)) adminType = 'all';
+  $('#adminType').hidden = types.length <= 2;
+  $('#adminType').innerHTML = types.map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === adminType}">${l}</button>`).join('');
+  const base = allTickets.filter(t => adminType === 'all' || t.type === adminType);
+  const pend = base.filter(t => t.status !== 'Resolved');
+  const resToday = base.filter(t => t.status === 'Resolved' && dkey(t.resolvedAt) === today);
+  const showIT = sc.includes('IT') && (adminType === 'all' || adminType === 'IT Support');
+  $('#adminKpis').innerHTML = kpi('Open', base.filter(t => t.status === 'Open').length)
+    + kpi('In progress', base.filter(t => t.status === 'In Progress').length)
+    + kpi('Overdue', pend.filter(t => t.dueAt && n >= t.dueAt).length)
+    + kpi('Resolved today', resToday.length, showIT && resToday.some(isIT) ? resToday.filter(t => isIT(t) && !t.delayed).length + ' IT on-time' : '');
+  const q = $('#adminSearch').value.trim().toLowerCase();
+  let list = base.filter(t => adminFilter === 'all' ? true : adminFilter === 'active' ? t.status !== 'Resolved' : t.status === adminFilter);
+  if (q) list = list.filter(t => [t.id, t.name, t.pcNo, t.location, t.department, t.category, t.type, t.mobile].join(' ').toLowerCase().includes(q));
+  if (adminFilter !== 'Resolved' && adminFilter !== 'all') list = list.slice().sort((a, b) => sortKey(a) - sortKey(b));
+  $('#adminList').innerHTML = list.length ? list.map(t => ticketCard(t, 'admin')).join('') : `<div class="empty">${adminFilter === 'active' ? '🎉 No pending tickets.' : 'Nothing found.'}</div>`;
+}
+wireList($('#adminList'), 'admin', f => loadAll(f));
+
+/* ---------------- manager ---------------- */
+let mgrRange = '7';
+$('#mgrRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mgrRange = b.dataset.r;
+  $('#mgrRange').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderManager(); });
+$('#mgrRefresh').onclick = () => loadAll(true);
+let mgrType = 'all';
+$('#mgrType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mgrType = b.dataset.t;
+  $('#mgrType').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderManager(); });
+function bars(el, entries, max, lateOf) {
+  max = max || Math.max(1, ...entries.map(e => e[1]));
+  el.innerHTML = entries.length ? entries.map(([k, v]) => {
+    const late = lateOf ? lateOf(k) : 0;
+    return `<div class="bar"><span class="lbl" title="${esc(k)}">${esc(k)}</span><span class="track" style="display:flex"><span class="fill" style="width:${(v - late) / max * 100}%;border-radius:${late ? '999px 0 0 999px' : '999px'}"></span>${late ? `<span class="fill late" style="width:${late / max * 100}%;border-radius:0 999px 999px 0"></span>` : ''}</span><span class="n">${v}</span></div>`;
+  }).join('') : '<span class="muted">No data yet.</span>';
+}
+function count(list, key) { const m = {}; list.forEach(t => m[t[key]] = (m[t[key]] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+function renderManager() {
+  const n = now();
+  const from = mgrRange === 'all' ? 0 : mgrRange === 'today' ? dayStart(n) : dayStart(n) - (Number(mgrRange) - 1) * DAY;
+  const list = allTickets.filter(t => t.createdAt >= from && (mgrType === 'all' || (mgrType === 'tasks' ? isTask(t) : t.type === mgrType)));
+  const isLate = t => !!t.dueAt && (t.delayed || (t.status !== 'Resolved' && n >= t.dueAt));
+  const itList = list.filter(t => isIT(t) && !t.linkedTo), infra = list.filter(t => !isIT(t) && !isTask(t)), tasks = list.filter(isTask);
+  const tRes = tasks.filter(t => t.status === 'Resolved'), tOn = tRes.filter(t => !t.delayed).length;
+  const res = itList.filter(t => t.status === 'Resolved');
+  const onTime = res.filter(t => !t.delayed).length;
+  const lateAll = list.filter(isLate);
+  const avg = res.length ? res.reduce((s, t) => s + (t.resolutionMins || 0), 0) / res.length : 0;
+  const avgWait = res.length ? res.reduce((s, t) => s + (t.waitMins || 0), 0) / res.length : 0;
+  const infraRes = infra.filter(t => t.status === 'Resolved');
+  const infraAvg = infraRes.length ? infraRes.reduce((s, t) => s + (t.resolvedAt - t.createdAt), 0) / infraRes.length : 0;
+  const grp = (title, stats) => `<div class="hb-card kgroup"><div class="hb-label">${title}</div><div class="stats">${stats.map(([l, v, sub]) => `<div class="stat"><div class="v">${v}${sub ? `<small>${sub}</small>` : ''}</div><div class="l">${l}</div></div>`).join('')}</div></div>`;
+  $('#mgrKpis').innerHTML = grp('Overall', [['Total tickets', list.length], ['Pending now', list.filter(t => t.status !== 'Resolved').length]])
+    + (mgrType === 'all' || mgrType === 'IT Support' ? grp('IT Support · 30 min', [['On time', res.length ? Math.round(onTime / res.length * 100) + '%' : '–', res.length ? onTime + '/' + res.length : ''],
+        ['Late', itList.filter(isLate).length], ['Avg work', res.length ? dur(avg) : '–'], ['Avg wait', res.length ? dur(avgWait) : '–']]) : '')
+    + (mgrType === 'all' || mgrType === 'tasks' ? grp('Manager tasks', [['On time', tRes.length ? Math.round(tOn / tRes.length * 100) + '%' : '–', tRes.length ? tOn + '/' + tRes.length : ''],
+        ['Pending', tasks.filter(t => t.status !== 'Resolved').length], ['Late', tasks.filter(isLate).length]]) : '')
+    + (mgrType === 'all' || mgrType === 'Infra Issue' || mgrType === 'Suggestion' ? grp('Infra & Suggestions', [['Open', infra.filter(t => t.status !== 'Resolved').length], ['Avg fix time', infraRes.length ? ago(infraAvg) : '–']]) : '');
+  const lateBy = key => k => list.filter(t => t[key] === k && isLate(t)).length;
+  const noTasks = list.filter(t => !isTask(t));
+  bars($('#barCat'), count(noTasks, 'category'), 0, lateBy('category'));
+  bars($('#barDept'), count(noTasks, 'department'), 0, lateBy('department'));
+  bars($('#barPc'), count(itList.filter(t => t.pcNo), 'pcNo').slice(0, 8), 0, lateBy('pcNo'));
+  const days = {}; list.forEach(t => { const k = fmt(t.createdAt, { hour: undefined, minute: undefined, weekday: 'short' }); days[k] = days[k] || { n: 0, late: 0, ts: t.createdAt }; days[k].n++; if (isLate(t)) days[k].late++; });
+  const dayEntries = Object.entries(days).sort((a, b) => b[1].ts - a[1].ts).slice(0, 10);
+  bars($('#barDay'), dayEntries.map(([k, v]) => [k, v.n]), 0, k => days[k].late);
+  $('#barDay').insertAdjacentHTML('beforeend', '<div class="row muted" style="font-size:12px;margin-top:4px"><span class="hb-chip"><span style="width:10px;height:10px;border-radius:3px;background:var(--hb-s1)"></span>On time / pending</span><span class="hb-chip"><span style="width:10px;height:10px;border-radius:3px;background:var(--hb-s3)"></span>Late</span></div>');
+  $('#lateTable').innerHTML = lateAll.length ? lateAll.map(t => {
+    const m = t.status === 'Resolved' ? t.resolutionMins : mins(officeMs(t.createdAt, n));
+    return `<tr><td><b>${esc(t.id)}</b><br><span class="muted">${esc(t.status)}</span></td><td>${esc(t.category)}</td><td>${isTask(t) ? 'Task · ' + esc(t.timeGiven) : esc(t.name)}<br><span class="muted">${esc([t.pcNo, isTask(t) ? (famIT(t) ? 'IT team' : 'Infra team') : t.department].filter(Boolean).join(' · '))}</span></td><td class="num">${fmt(t.createdAt)}</td><td class="num">${dur(m)}${t.status !== 'Resolved' ? ' (ongoing)' : ''}</td><td>${t.delayReason ? esc(t.delayReason) : '<span style="color:var(--hb-critical-text);font-weight:600">No reason given</span>'}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="muted">🎉 Nothing late in this period.</td></tr>';
+  $('#mgrList').innerHTML = list.length ? list.map(t => ticketCard(t, 'manager')).join('') : '<div class="empty">No tickets in this period.</div>';
+}
+wireList($('#mgrList'), 'manager', f => loadAll(f));
+
+/* ---------------- manager: assign a task ---------------- */
+function renderDeadlines() {
+  $('#deadlines').innerHTML = (CFG.taskDeadlines || []).map(([label]) => `<label class="cat"><input type="radio" name="deadline" value="${esc(label)}"><span style="justify-content:center;font-weight:600">${esc(label)}</span></label>`).join('');
+}
+function updateDuePreview() {
+  const d = $('#taskForm').querySelector('input[name=deadline]:checked');
+  const m = d && (CFG.taskDeadlines || []).find(x => x[0] === d.value);
+  $('#duePreview').innerHTML = m ? `Due by <b>${fmt(addOfficeMs(now(), m[1] * 6e4))}</b> <span class="muted">(office hours only)</span>`
+    : 'Counted in office hours (10 AM – 6 PM, Mon–Sat). 1 day = 8 office hours.';
+}
+$('#taskOpen').onclick = () => { const f = $('#taskForm'); f.hidden = !f.hidden; $('#taskDone').innerHTML = ''; if (!f.hidden) { if (!$('#deadlines').children.length) renderDeadlines(); f.title.focus(); } };
+$('#taskCancel').onclick = () => { $('#taskForm').hidden = true; };
+$('#taskForm').addEventListener('change', e => { if (e.target.name === 'deadline') { $('#deadlines').classList.remove('invalid'); updateDuePreview(); } });
+$('#taskForm').addEventListener('input', e => e.target.classList.remove('invalid'));
+$('#taskForm').addEventListener('input', () => { if (!$('#taskForm .invalid')) $('#taskErr').innerHTML = ''; });
+$('#taskForm').addEventListener('change', () => { if (!$('#taskForm .invalid')) $('#taskErr').innerHTML = ''; });
+$('#taskForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f).entries());
+  const err = m => $('#taskErr').innerHTML = m ? `<div class="msg err">${esc(m)}</div>` : '';
+  f.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+  const bad = [];
+  if (!(data.title || '').trim()) { f.title.classList.add('invalid'); bad.push('task'); }
+  if (!data.deadline) { $('#deadlines').classList.add('invalid'); bad.push('time given'); }
+  if (bad.length) return err('Please fill the required fields: ' + bad.join(', ') + '.');
+  err(''); const btn = $('#taskBtn'); btn.disabled = true; btn.textContent = 'Assigning…';
+  try {
+    const r = await api('createTask', staff.pw, data);
+    f.reset(); f.hidden = true; updateDuePreview();
+    $('#taskDone').innerHTML = `<div class="hb-card hb-card--teal stack" style="margin-bottom:16px"><div class="hb-label" style="color:var(--hb-accent-text)">Task assigned</div>
+      <h2 style="margin:0">${esc(r.id)} · sent to ${data.team === 'IT' ? 'Dipesh (IT)' : 'Infra team'} ✓</h2><div>Time given: <b>${esc(r.timeGiven)}</b> · due by <b>${fmt(r.dueAt)}</b></div></div>`;
+    await loadAll(true);
+  } catch (x) { err(x.message); }
+  btn.disabled = false; btn.textContent = 'Assign task';
+});
+
+/* ---------------- boot ---------------- */
+setInterval(tickTimers, 1000);
+setInterval(() => {
+  if (document.hidden || sending) return;
+  if ((current === 'admin' || current === 'manager') && staff.pw && !typing($('#view-' + current))) loadAll(true);
+  if (current === 'mine' && store.get('mobile') && !typing($('#mineList'))) loadMine(true);
+}, 15000);
+api('getConfig').then(c => {
+  if (c.logoUrl) { const im = $('#logo img'); if (im) im.src = c.logoUrl; else $('#logo').innerHTML = `<img src="${esc(c.logoUrl)}" alt="Habuild">`; }
+  CFG = c; HOLI = {}; c.holidays.forEach(h => HOLI[h] = true); clockSkew = c.serverNow - Date.now();
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  $('#hoursLine').textContent = `Office ${fmtTime(dayStart(Date.now()) + c.officeStartMin * 6e4)} – ${fmtTime(dayStart(Date.now()) + c.officeEndMin * 6e4)}, ${wd[c.workDays[0]]}–${wd[c.workDays[c.workDays.length - 1]]} · IT issues resolved in ${c.slaMinutes} min`;
+  initRaise();
+}).catch(e => { $('#raiseErr').innerHTML = `<div class="msg err">Could not connect to the server: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
