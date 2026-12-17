@@ -9,12 +9,22 @@ Is folder me 2 code files hain: **Code.gs** aur **Index.html**. Dono ko Google S
 ## Step 2: Code daalo
 1. Sheet me upar menu me jao: **Extensions → Apps Script**.
 2. Left side `Code.gs` file khulegi. Usme jo bhi likha hai sab delete karo, aur is folder ki **Code.gs** ka poora content paste karo.
-3. **Passwords daalo (code me nahi, Script Properties me).** Left side **⚙️ Project Settings** kholo, neeche **Script Properties → Edit script properties → Add script property** se ye teen daalo (Property me naam, Value me password):
-   - `ADMIN_PASSWORD`: Dipesh ka password. Isse sirf IT Support tickets dikhenge.
-   - `INFRA_PASSWORD`: Infra team ka password. Isse Infra issues aur Suggestions dikhenge.
-   - `MANAGER_PASSWORD`: aapka password. Isse sab kuchh aur reports dikhenge.
+3. **Passwords daalo (code me nahi, Script Properties me).** Left side **⚙️ Project Settings** kholo, neeche **Script Properties → Edit script properties → Add script property** se ye passwords daalo (Property me naam, Value me password):
+
+   | Property | Kiska | Login karke kya dikhega |
+   |---|---|---|
+   | `MANAGER_PASSWORD` | Aap | Saare offices, reports, tasks, aur Asset Tracker |
+   | `ADMIN_PASSWORD` | Nagpur IT (Dipesh) | Sirf Nagpur ke IT tickets aur IT tasks |
+   | `INFRA_PASSWORD` | Nagpur Infra team | Sirf Nagpur ke Infra issues, Suggestions aur Infra tasks |
+   | `IT_PASSWORD_BANGALORE` | Bangalore IT person | Sirf Bangalore ke IT tickets |
+   | `INFRA_PASSWORD_BANGALORE` | Bangalore Infra person | Sirf Bangalore ke Infra issues aur Suggestions |
+   | `IT_PASSWORD_GURGAON` | Gurgaon IT person | Sirf Gurgaon ke IT tickets |
+   | `INFRA_PASSWORD_GURGAON` | Gurgaon Infra person | Sirf Gurgaon ke Infra issues aur Suggestions |
+   | `ASSET_PASSWORD` | Asset sambhalne wala | Sirf Asset Tracker |
+
    **Save script properties** dabao. Passwords code me nahi hain, isliye code GitHub par daalna ya Claude ko dena safe hai.
-   > Agar Dipesh hi Infra bhi dekhega, to `ADMIN_PASSWORD` aur `INFRA_PASSWORD` me same password rakh do. Tab use ek hi login me dono dikhenge.
+   > Ek insaan kai kaam sambhalta ho, to un sab properties me **same password** rakh do. Ek hi login me sab dikhega. Jaise Dipesh hi Nagpur ka Infra bhi dekhe, to `ADMIN_PASSWORD` aur `INFRA_PASSWORD` same rakho. Ya Dipesh hi assets bhi sambhale, to `ASSET_PASSWORD` bhi wahi rakho.
+   > Kisi office ka password abhi nahi daala, to us office ke ticket sirf aapko (Manager) dikhenge.
 4. Left side **"+" → HTML** par click karo aur file ka naam **Index** rakho (sirf `Index`, `.html` apne aap lag jayega). Is folder ki **Index.html** ka poora content wahan paste karo.
 5. Save karne ke liye 💾 icon dabao ya Ctrl+S.
 
@@ -56,13 +66,14 @@ Isse page `https://<aapka-username>.github.io/it-helpdesk/` par khulega, aur upa
 ## Kaise kaam karta hai
 | Kaun | Kya karega |
 |---|---|
-| Team member | **Raise a ticket** tab me pehle type choose kare: **IT Support**, **Infra Issue** ya **Suggestion**. Phir issue choose kare aur naam, mobile, department bhare. PC number sirf IT ke liye zaroori hai, Infra ke liye location bhar sakte hain. **My tickets** tab me mobile number daal kar status dekhe aur reply kare. |
+| Team member | **Raise a ticket** tab me pehle type choose kare: **IT Support**, **Infra Issue** ya **Suggestion**. Phir issue choose kare, **apna office (Nagpur / Bangalore / Gurgaon)** chune, aur naam, mobile, department bhare. **PC no. / Laptop model** optional hai. Infra ke liye location bhar sakte hain. **My tickets** tab me mobile number daal kar status dekhe aur reply kare. |
 | Infra team | **Admin** tab me Infra issues aur Suggestions dikhenge. Inme koi timer nahi hota, bas ye dikhta hai ki ticket kitni der se open hai. Status badalna aur reply karna IT jaisa hi hai. |
 | Dipesh | **IT Admin** tab me saare pending tickets dikhenge, jo jaldi due hai wo upar. Har ticket par countdown timer chalega. Kaam shuru kare tab ▶ dabaye, aur kaam ho jaye tab ✓ Resolved dabaye. Reply bhi wahin se kar sakta hai. |
-| IT queue (line) | IT tickets **line me** chalte hain: jo pehle aaya wo pehle. Har ticket ka 30 min ka clock tab shuru hota hai jab usse pehle wala ticket resolve ho jaye. Example: 11:00, 11:02 aur 11:03 par 3 ticket aaye. Pehle wale ka clock 11:00 se chalega. Wo 11:14 par solve hua to dusre ka clock 11:14 se chalega (due 11:44). Line me baithe ticket par **⏳ In queue · #2** dikhta hai, aur raise karne wale ko bhi apna number dikhta hai. Manager tasks is line me nahi hote, unki deadline aap khud dete ho. |
+| Offices | Har office ka **apna IT aur Infra person**, apna login aur **apni alag queue** hoti hai. Bangalore ka ticket sirf Bangalore wale ko dikhega, Nagpur ka sirf Dipesh ko. Purane ticket (jo office aane se pehle bane) Nagpur ke maane jaate hain. |
+| IT queue (line) | Har office me IT tickets **line me** chalte hain: jo pehle aaya wo pehle. Har ticket ka 30 min ka clock tab shuru hota hai jab usse pehle wala ticket resolve ho jaye. Example: 11:00, 11:02 aur 11:03 par 3 ticket aaye. Pehle wale ka clock 11:00 se chalega. Wo 11:14 par solve hua to dusre ka clock 11:14 se chalega (due 11:44). Line me baithe ticket par **⏳ In queue · #2** dikhta hai, aur raise karne wale ko bhi apna number dikhta hai. Manager tasks is line me nahi hote, unki deadline aap khud dete ho. |
 | Ek jaisa issue (link) | Agar ek hi problem ke kai ticket aaye (jaise 4 logon ka internet band), to Dipesh ticket kholke **🔗 Same issue as another ticket?** se use pehle wale ticket se link kar sakta hai. Link sirf tab hota hai jab **issue same ho** (Internet ↔ Internet) aur dono **60 min ke andar** raise hue hon. Mouse pad aur keyboard jaise alag issue link nahi honge, wo line me apni baari par aayenge. Main ticket resolve karte hi linked tickets bhi apne aap resolve ho jaate hain, aur un logon ko message chala jaata hai. Galti se link ho gaya to **✂ Unlink** dabao. |
 | 30 min se late | Ticket **lal (red)** ho jayega. Dipesh delay reason likhe bina ticket Resolve nahi kar payega. Ye reason team member aur aap dono ko dikhega. |
-| Aap (Manager) | Type (All, IT, Infra, Suggestions) aur range (Today, 7 days, 30 days, All) choose karke ye sab dekh sakte ho: total tickets, 30 min me kitne % solve hue, **Avg work** (clock shuru hone se solve hone tak) aur **Avg wait** (line me kitna wait kiya), late tickets aur unka reason, kaunsi problem, department ya PC se sabse zyada tickets aate hain. Saare tickets ki conversation bhi dekh sakte ho aur reply bhi kar sakte ho. |
+| Aap (Manager) | **Office** (All, Nagpur, Bangalore, Gurgaon), type (All, IT, Infra, Suggestions) aur range (Today, 7 days, 30 days, All) choose karke ye sab dekh sakte ho: total tickets, 30 min me kitne % solve hue, **Avg work** (clock shuru hone se solve hone tak) aur **Avg wait** (line me kitna wait kiya), late tickets aur unka reason, kaunsi problem, department, PC ya office se sabse zyada tickets aate hain. Saare tickets ki conversation bhi dekh sakte ho aur reply bhi kar sakte ho. |
 
 **Ticket number:** IT ke liye `IT-0001`, Infra ke liye `INF-0001`, Suggestion ke liye `SUG-0001`.
 
@@ -108,6 +119,7 @@ Teen tarah ke email aate hain:
 - Naya insaan jodna ho to nayi row me email likho aur tick karo.
 - Kisi ko hatana ho to uski row delete kar do ya saare untick kar do.
 - Pehli row me aapka (Sheet owner ka) email apne aap aa jata hai, saare alerts on ke saath.
+- **Column H "Offices":** yahan likho ki is insaan ko kis office ke email chahiye, jaise `Bangalore` ya `Nagpur, Gurgaon`. **Khali chhodo to saare offices** ke email aayenge. Bangalore IT person ki row me `Bangalore` likh do, to use sirf Bangalore ke ticket, delay aur daily summary milenge.
 
 **Chalu karne ke liye:** naya Code.gs paste karne ke baad Apps Script me **setup** function ek baar **Run** karna zaroori hai. Google Gmail bhejne aur schedule chalane ki permission maangega, Allow kar dena.
 
@@ -115,11 +127,43 @@ Teen tarah ke email aate hain:
 
 **Email kis account se jata hai:** jis Google account se Sheet bani hai, usi se. Limit roz ~100 email (personal Gmail) ya ~1500 (company account).
 
-## Queue update lagana (Manager tasks ke saath)
-Manager tasks aur queue dono ek saath lagane hain: naya **Code.gs** aur **Index.html** paste karo, ek baar **setup** run karo (Tickets sheet me `Work Start At`, `Wait (office min)` aur `Linked To` columns apne aap aa jayenge), phir **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. Link wahi rahega.
+## Asset Tracker
+**Asset tracker** tab `ASSET_PASSWORD` ya Manager password se khulta hai.
+- **+ Add asset:** office chuno, phir asset type (Laptop, Mobile…). Us type ki details bharo, jaise Laptop me Model, Serial No, Windows/Mac, Warranty Yes/No. Warranty **Yes** chuno to **Warranty Expiry** date maangega, **No** chuno to nahi maangega. Laptop me **Mac** chuno to **Chip** (jaise Apple M3 Pro), **Windows** chuno to **Processor** maangega; **RAM (GB)**, OS version, Model year bhi hain (optional). Phir status chuno: **Assigned** (kisko diya, naam aur employee ka email), **Spare**, **Under repair** ya **Retired**. Neeche **Notes** box me koi bhi lambi baat likh sakte ho.
+- **Ek saath bahut saare assets (⬆ Import list button):**
+  1. **Download template** dabao (chaho to sirf Laptop ka). Excel ya Google Sheet me kholke har asset ki ek row bharo. Kya likhna hai wo "What to write in each column" me dikhta hai.
+  2. File ko **CSV** me save karke upload karo, ya seedha sheet se rows (header ke saath) **copy karke box me paste** kar do. Bangalore wali sheet jaisi hai waisi paste ho jayegi (Employee, Email, Device, Memory, Serial number, macOS samajh leta hai; Mobile / Monitors / Others Notes me chale jayenge).
+  3. Jo cheez list me nahi hai, jaise Office ya Warranty, wo "For empty cells use" me ek baar chun lo.
+  4. **Check list** dabao: har row ke aage ✓ Ready ya galti dikhegi (galat office, email, serial pehle se hai…). Abhi kuchh save nahi hota.
+  5. **Import** dabao: sahi rows add ho jayengi, galat wali chhoot jayengi. Unhe theek karke dobara import kar sakte ho.
+- **Seedha sheet me paste (dusra tareeka):** Assets tab me seedha rows paste kar do, column ke naam ke hisaab se (Office, Asset Type, Assigned To, Assigned Email, Notes, Model, Chip, RAM (GB), Serial No, OS…). **Asset ID khali chhodo.** Tracker kholte hi har row ko ID mil jayegi, naam bhara hai to status Assigned, warna Spare. Isme koi check nahi hota, isliye Import button behtar hai.
+- **Same Serial No dobara** daaloge to error aayega, taaki ek laptop do baar na chadhe.
+- List me office, type aur status ke filter aur search hain. Warranty khatam ho gayi ho to **lal**, 30 din me khatam hone wali ho to **peeli** dikhegi.
+- Asset par click karo to poori details aur **History** dikhegi (kab kisko diya, kab spare hua, kisne badla). **Edit** se badlo, **Move to spare** se wapas spare me daalo.
+- Sheet me 3 tabs bante hain: **Assets** (saare assets), **Asset History** (har badlav), **Asset Types** (form ki settings).
+
+**Apne hisaab se fields jodna (Asset Types tab):** har row ek field hai.
+| Column | Kya likhna hai |
+|---|---|
+| Asset Type | Type ka naam, jaise `Laptop`, `Mobile`, `Monitor`. Naya naam = naya type. |
+| Field | Field ka naam, jaise `RAM`, `Charger given`, `SIM number` |
+| Input | `Text`, `Number`, `Date`, `Expiry date` (khatam hone par lal dikhega), `Dropdown` ya `Yes/No` |
+| Options | Sirf Dropdown ke liye, comma se: `8 GB, 16 GB, 32 GB` |
+| Required | ✅ tick = bharna zaroori |
+| Show only when | Field sirf ek jawab par dikhe, jaise `Warranty = Yes` |
+| No duplicates | ✅ tick = same value dobara nahi chalega (Serial No, IMEI ke liye) |
+
+Example: Mobile me SIM number jodna ho to nayi row: `Mobile | SIM number | Text | | ☐ | | ☐`. Page refresh karte hi form me aa jayega, code badalne ki zaroorat nahi. Field ka naam badloge to Assets sheet me naya column banega (purana data purane column me rahega).
+
+## Offices aur Asset Tracker update lagana
+1. Script Properties me naye passwords daalo (upar Step 2 ki table): `IT_PASSWORD_BANGALORE`, `INFRA_PASSWORD_BANGALORE`, `IT_PASSWORD_GURGAON`, `INFRA_PASSWORD_GURGAON`, `ASSET_PASSWORD`.
+2. Naya **Code.gs** aur **Index.html** paste karo, save karo, aur **setup** run karo. Tickets sheet me **Office** column (Z), Email Alerts me **Offices** column (H), aur **Assets**, **Asset Types**, **Asset History** tabs apne aap ban jayenge. Log me jis office ka password nahi mila, uski line dikhegi.
+3. **Deploy → Manage deployments → ✏️ Edit → New version → Deploy**.
+4. GitHub ke `index.html` ko naye Index.html se badlo aur `API_URL` wali line phir se bharo.
+5. Email Alerts tab me Bangalore / Gurgaon walon ki rows jodo aur column H me unka office likho.
 
 ## Baad me kuchh badalna ho to
-Code.gs me ye cheezein upar hi likhi hain aur badli ja sakti hain: office time (`OFFICE_START_MIN` / `OFFICE_END_MIN`), working days (`WORK_DAYS`), 30 min ki limit (`SLA_MINUTES`), link karne ka time window (`LINK_WINDOW_MIN`, abhi 60 min), IT issue list (`IT_CATEGORIES`) aur Infra issue list (`INFRA_CATEGORIES`).
+Code.gs me ye cheezein upar hi likhi hain aur badli ja sakti hain: offices ki list (`OFFICES`, naya office jodo to uske `IT_PASSWORD_<NAAM>` / `INFRA_PASSWORD_<NAAM>` bhi daalo), reply me dikhne wale naam (`STAFF_NAMES`), asset status list (`ASSET_STATUSES`), office time (`OFFICE_START_MIN` / `OFFICE_END_MIN`), working days (`WORK_DAYS`), 30 min ki limit (`SLA_MINUTES`), link karne ka time window (`LINK_WINDOW_MIN`, abhi 60 min), IT issue list (`IT_CATEGORIES`) aur Infra issue list (`INFRA_CATEGORIES`).
 Code badalne ke baad **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy** karna zaroori hai. Isse link wahi rahega.
 
 ## Photo / video

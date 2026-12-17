@@ -20,6 +20,30 @@ An internal ticketing dashboard for the Habuild office. The **manager** (owner o
 
 Each ticket has a chat thread. The person who raised it and the staff can both reply, and both sides see the replies.
 
+### Offices (added 14 Dec 2026)
+- Offices: **Nagpur, Bangalore, Gurgaon** (`OFFICES`). The raise form asks "Your office" (required, remembered in localStorage). The "PC no. / Laptop model" field is now **optional** (laptop users use it too).
+- **Each office has its own IT person and its own Infra person** (user's choice), so each office has its **own login and its own IT queue**. Scopes are `"IT@Nagpur"`, `"Infra@Bangalore"`, etc.
+- Tickets raised before offices existed (blank Office column) count as **Nagpur** (`DEFAULT_OFFICE`, user's choice).
+- Linking same-issue tickets also requires the same office. Manager tasks pick an office + team.
+- Reply author names: `STAFF_NAMES` (`IT@Nagpur` = "Dipesh (IT)", `Infra@Nagpur` = "Infra Team"); others default to "IT Team (Bangalore)" etc. `getConfig().teamNames` gives these to the page.
+
+### Asset Tracker (added 14 Dec 2026)
+- A fifth tab, **Asset tracker**, opened by `ASSET_PASSWORD` or the manager password (`auth_().assets`).
+- The form flow is office → asset type → that type's fields → status (`Assigned` / `Spare` / `Under repair` / `Retired`) + "Assigned to" (required when Assigned) + notes.
+- **Fields are configured in the "Asset Types" sheet, not in code.** Each row is `Asset Type | Field | Input | Options | Required | Show only when | No duplicates`.
+  - Inputs: Text, Number, Date, Expiry date, Dropdown, Yes/No.
+  - "Show only when" is `Field = Value` (e.g. Warranty Expiry shows only when `Warranty = Yes`).
+  - "No duplicates" makes the server reject a value another asset already has (case-insensitive).
+- Defaults:
+  - Laptop: Model, Serial No (unique), OS (Windows/Mac), Chip (shown when OS = Mac), Processor (shown when OS = Windows), RAM (GB) (Number), OS version, Model year (Number), Warranty (Yes/No), Warranty Expiry (Expiry date, shown when Warranty = Yes). Chip..Model year are optional (added 17 Dec, from the Bangalore team's laptop sheet).
+  - Mobile: Model, IMEI / Serial No (unique), Warranty, Warranty Expiry.
+  - Monitor: Model, Size (Dropdown), Serial No (unique, optional).
+  - Built-in "Assigned Email" (optional, validated, kept only while someone is assigned) and Notes (textarea, 1000 chars).
+  - Import (17 Dec): `importAssets(pw, rows, dryRun)` in the API whitelist. Every row goes through `checkAsset_` (shared with `saveAsset`; forgiving: case-insensitive office/type/status/options, y/n, dates dd-mm-yyyy|dd/mm/yyyy|yyyy-mm-dd via `normDate_`, "16 GB" → 16), plus unique checks against the sheet AND earlier rows of the same list. dryRun returns per-row `{i, ok, error}` and writes nothing; the real run (under the lock) writes the good rows in one `setValues`, history "Added (import)", by "<actor> (import)". Max 1000 rows. Empty status → Assigned if a name, else Spare (`autoStatus`).
+  - Client (Index.html "asset import" block): template CSV built in the browser (BOM, all fields or one type's), CSV/TSV parser (`parseTable`, auto-detects tab / ; / ,), header mapping `mapRows` with `IMP_BASE` / `IMP_ALIAS` (Employee, Email, Device, Memory (GB), Serial number, macOS → OS version + OS = Mac…), unknown columns → Notes (checkbox), defaults for empty cells (office, type, the type's dropdown fields). .xlsx is refused with a hint. Auto-refresh is paused while the import panel is open.
+  - `claimPastedRows_` (run in `getAssetData`): rows pasted into the Assets sheet with no Asset ID but with an Asset Type get an ID, a normalised office, a status (Assigned if Assigned To filled, else Spare), dates and a history line "Added (pasted in sheet)". Pasted values are not validated.
+- Expiry-date fields show a red chip when past and an amber chip within 30 days (`ASSET_EXPIRY_SOON_DAYS`). The list has KPIs, office/type/status filters, search, a detail view, Edit, "Move to spare" and a per-asset history.
+
 **Language:** the UI is all **English** (user asked). The manager chats in Hinglish, so reply to them in Hinglish.
 
 ### Manager tasks (added 9 Dec 2026)
@@ -40,7 +64,7 @@ Each ticket has a chat thread. The person who raised it and the staff can both r
   - `Index.html`: the whole UI (HTML + CSS + JS in one file), served by `doGet()`. All server calls go through `api(name, ...args)`: inside Apps Script it uses `google.script.run`; anywhere else it POSTs `{fn, args}` as `text/plain` (no CORS preflight) to `API_URL` (the `/exec` link), and `doPost()` answers `{ok, result}` / `{ok:false, error}` via ContentService. Only the functions in `API_FUNCTIONS` (Code.gs) can be called this way.
   - **GitHub Pages copy (added 13 Dec 2026):** the same file is uploaded as `index.html` to a public GitHub repo with `API_URL` filled in. Same pattern as the user's earlier Gym-Checkin app. Benefit: no grey "created by a Google Apps Script user" banner, and a github.io link. Both links work at once. `PAGE_URL` in Code.gs sets the link used in emails.
 - Deployed as a web app: **Execute as: Me**, **Who has access: Anyone**. Anyone with the link can open it without a Google login, because **not all team members have Habuild email** (key requirement).
-- Data is stored in the Sheet, in 3 tabs: `Tickets`, `Replies`, `Holidays`.
+- Data is stored in the Sheet, in tabs: `Tickets`, `Replies`, `Holidays`, `Email Alerts`, `Assets`, `Asset Types`, `Asset History`.
 - Photo/video attachments go to the owner's Google Drive, in the folder **"IT Helpdesk Attachments"** (folder id is kept in ScriptProperties `ATTACH_FOLDER_ID`). Files are shared "anyone with link: view" so admins can open them without logging in.
 - **To update the app:** paste the new code, then **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. This keeps the same URL. Never use "New deployment", which creates a new URL.
 
@@ -48,20 +72,22 @@ Each ticket has a chat thread. The person who raised it and the staff can both r
 | Who | How | Sees |
 |---|---|---|
 | Team member | no login; identified by **10-digit mobile number** | "Raise a ticket", plus "My tickets" (looked up by mobile) where they can reply |
-| Dipesh (IT) | `ADMIN_PASSWORD` → Admin tab | IT Support tickets only (scope `IT`) |
-| Infra team | `INFRA_PASSWORD` → Admin tab | Infra Issues and Suggestions (scope `Infra`) |
-| Same person for both | set ADMIN and INFRA passwords to the same value | both scopes |
-| Manager | `MANAGER_PASSWORD` → Manager reports tab | everything; can reply as "Manager"; **cannot** change status |
+| Nagpur IT (Dipesh) | `ADMIN_PASSWORD` (or `IT_PASSWORD_NAGPUR`) → Admin tab | scope `IT@Nagpur` |
+| Nagpur Infra team | `INFRA_PASSWORD` (or `INFRA_PASSWORD_NAGPUR`) → Admin tab | scope `Infra@Nagpur` |
+| Other offices | `IT_PASSWORD_BANGALORE`, `INFRA_PASSWORD_BANGALORE`, `IT_PASSWORD_GURGAON`, `INFRA_PASSWORD_GURGAON` → Admin tab | that team + office only |
+| One person, several jobs | give those properties the same value | all matching scopes (an office filter appears in Admin) |
+| Asset person | `ASSET_PASSWORD` → Asset tracker tab | assets only (no tickets) |
+| Manager | `MANAGER_PASSWORD` → Manager reports + Asset tracker | everything; can reply as "Manager"; **cannot** change ticket status |
 
-- Passwords live in **Script Properties** `ADMIN_PASSWORD`, `INFRA_PASSWORD`, `MANAGER_PASSWORD` (read by `passwords_()`), never in code. If none is set, `auth_` throws a "Passwords are not set yet" message; `setup()` logs a warning for each missing one.
-- `auth_(password)` returns `{role: 'admin'|'manager', scopes: [...]}`. Every staff API call re-checks the password server-side.
-- The "Manager reports" tab accepts **only** the manager password; the "Admin" tab accepts only admin/infra passwords.
+- Passwords live in **Script Properties** (read by `passwords_()`), never in code. Property names are generated from `OFFICES`: `<IT|INFRA>_PASSWORD_<OFFICE>`; the Nagpur ones also accept the older `ADMIN_PASSWORD` / `INFRA_PASSWORD`. `setup()` logs which logins are missing.
+- `auth_(password)` returns `{role: 'manager'|'admin'|'asset', scopes: ['IT@Nagpur', …], assets: bool}`. Every staff API call re-checks the password server-side (`canSee_`, `needTicketAccess_`, `needAssets_`).
+- The "Manager reports" tab accepts **only** the manager password; the "Admin" tab accepts only team passwords; the "Asset tracker" tab accepts any password with `assets: true`. One login session is shared across tabs (sessionStorage).
 - The page keeps the password in `sessionStorage`.
 - Known, accepted limitation: anyone who knows a person's mobile number can see that person's tickets. This is fine for internal use.
 
 ## 4. Business rules
 - **Office hours:** Mon–Sat, 10:00 AM – 6:00 PM IST. Sunday is off, and so are dates listed in the `Holidays` sheet (column A, yyyy-mm-dd).
-- **IT SLA (queue rule, added 12 Dec 2026, Dipesh's request):** IT Support tickets form a **FIFO queue** (by Created At, then ID). Each ticket gets 30 office-minutes counted from its **work start** = max(created, time the previous ticket in the queue was resolved). Only the head of the queue has a due time; tickets behind it show "⏳ In queue · #k" with no timer and cannot go late while waiting.
+- **IT SLA (queue rule, added 12 Dec 2026, Dipesh's request):** IT Support tickets form a **FIFO queue per office** (`computeQueue_` groups by office, `runQueue_` runs each) (by Created At, then ID). Each ticket gets 30 office-minutes counted from its **work start** = max(created, time the previous ticket in the queue was resolved). Only the head of the queue has a due time; tickets behind it show "⏳ In queue · #k" with no timer and cannot go late while waiting.
   - Nothing is stored for open tickets: `computeQueue_(all, holidays)` in Code.gs recomputes `workStartAt`, `dueAt`, `waitMins`, `workMins`, `queuePos` on every `loadTickets_()`. When a ticket is resolved, `updateTicket` writes Work Start At / Due At / Wait into the row (history).
   - If Dipesh resolves a ticket out of order, its start = max(created, min(time the queue blocked, resolvedAt)).
   - `Resolution (office min)` now means **work time** (from work start), and `waitMins` is the time spent in the queue. The manager report shows "Avg work" and "Avg wait".
@@ -95,16 +121,23 @@ Each ticket has a chat thread. The person who raised it and the staff can both r
 ## 5. Sheet schema
 **Tickets** (the column order matters; `C[header]` gives the index; new columns are always appended at the END, and `ensureSheet_` adds missing headers to old sheets):
 
-`Ticket ID | Created At | Name | Mobile | PC No | Department | Category | Description | Status | Due At | In Progress At | Resolved At | Resolution (office min) | Delayed (Yes/No) | Delay Reason | Last Reply By (user/admin/manager) | Last Updated | Type (IT Support/Infra Issue/Suggestion) | Location | Attachments (JSON [{id,name,mime}]) | Delay Alert Sent | Time Given | Work Start At | Wait (office min) | Linked To`
+`Ticket ID | Created At | Name | Mobile | PC No | Department | Category | Description | Status | Due At | In Progress At | Resolved At | Resolution (office min) | Delayed (Yes/No) | Delay Reason | Last Reply By (user/admin/manager) | Last Updated | Type (IT Support/Infra Issue/Suggestion) | Location | Attachments (JSON [{id,name,mime}]) | Delay Alert Sent | Time Given | Work Start At | Wait (office min) | Linked To | Office`
 
-**Replies:** `Ticket ID | Time | Author | Role | Message`. Staff author names are "Dipesh (IT)", "Infra Team" and "Manager".
+**Replies:** `Ticket ID | Time | Author | Role | Message`. Staff author names come from `staffName_(scope)` (see Offices) plus "Manager".
 
 **Holidays:** `Date | Note`
 
-**Email Alerts:** `Email | Name | New IT ticket / task | New Infra / Suggestion / task | IT ticket / task delayed | Daily summary (6 PM) | Infra task delayed`. Column G, "Infra task delayed", was added later; `ensureAlertSheet_` adds it to older sheets automatically. Older sheets keep their original header text in columns C–F (only the column position matters). The last 4 columns are checkboxes; the manager adds and removes people right here. The Tickets sheet also has the column `Delay Alert Sent` (a timestamp, so each delay is emailed only once).
+**Email Alerts:** `Email | Name | New IT ticket / task | New Infra / Suggestion / task | IT ticket / task delayed | Daily summary (6 PM) | Infra task delayed`. Column G, "Infra task delayed", was added later; `ensureAlertSheet_` adds it to older sheets automatically. Older sheets keep their original header text in columns C–F (only the column position matters). The last 4 columns are checkboxes; the manager adds and removes people right here. The Tickets sheet also has the column `Delay Alert Sent` (a timestamp, so each delay is emailed only once). Column H **"Offices (blank = all)"** (added 14 Dec) limits a person to some offices: comma-separated names, aliases Bengaluru/Gurugram accepted; an unknown name matches nothing. New-ticket and delay emails filter by the ticket's office; the daily summary is sent once per distinct office set, with only those offices' tickets.
+
+**Asset Types:** `Asset Type | Field | Input | Options (Dropdown only, comma separated) | Required | Show only when (e.g. Warranty = Yes) | No duplicates` (E and G are checkboxes, C has a dropdown). Created with defaults by `ensureAssetSheets_`. Field names equal to a built-in column are ignored.
+
+**Assets:** `Asset ID (AST-0001, counter ASSET_SEQ) | Office | Asset Type | Status | Assigned To | Assigned Email | Notes | Created At | Updated At | Updated By`, then **one column per field name**, added automatically at the end by `assetSheet_()` (formatted as text). Rows are read **by header name**, so column order doesn't matter here; a missing built-in column is added by name (at its own slot if empty, otherwise at the end). The same field name across types shares a column (e.g. Model). A saved row only fills its own type's fields. Dates are stored as `yyyy-mm-dd` text.
+
+**Asset History:** `Time | Asset ID | Action | Changes | By` (Action is e.g. "Added", "Assigned to Ravi", "Moved to spare", "Updated").
 
 ## 6. Server API (functions in Code.gs called from the page)
-`getConfig()`, `createTicket(form)`, `uploadAttachment(id, mobile, name, mime, base64)`, `getMyTickets(mobile)`, `addUserReply(id, mobile, msg)`, `login(pw)`, `getAllTickets(pw)` (filtered by scope), `addStaffReply(pw, id, msg)`, `updateTicket(pw, id, action, reason)` where action is one of `start | resolve | reason | reopen | link | unlink` (for `link`, the 4th param is the parent ticket ID), `createTask(pw, form)` (manager only). `createTicket` returns `queuePos` for IT tickets.
+`getConfig()`, `createTicket(form)`, `uploadAttachment(id, mobile, name, mime, base64)`, `getMyTickets(mobile)`, `addUserReply(id, mobile, msg)`, `login(pw)`, `getAllTickets(pw)` (filtered by scope), `addStaffReply(pw, id, msg)`, `updateTicket(pw, id, action, reason)` where action is one of `start | resolve | reason | reopen | link | unlink` (for `link`, the 4th param is the parent ticket ID), `createTask(pw, form)` (manager only; form has `office`). `createTicket` (form has `office`) returns `queuePos`, `office` and `team` (display name).
+Assets: `getAssetData(pw)` → `{types, statuses, offices, expirySoonDays, assets}`, `saveAsset(pw, {id?, office, type, status, assignedTo, notes, fields})` → `{asset, changed}` (validates required / show-when / dropdown / dates / no-duplicates, writes history), `getAssetHistory(pw, id)`.
 
 All writes go through `withLock_` (LockService). `setCells_` does one read and one write per row, for speed.
 
@@ -125,19 +158,21 @@ All writes go through `withLock_` (LockService). `setCells_` does one read and o
 - **Tabs:**
   - Raise a ticket: 4 steps: type → issue → your details → more details + photo/video.
   - My tickets.
-  - Admin: KPIs, status filter, type filter (shown when both scopes), search, ticket cards.
+  - Admin: KPIs, status filter, type filter (shown when both IT and Infra scopes), office filter (shown when 2+ offices), search, ticket cards.
+  - Asset tracker: KPIs (Total, Assigned, Spare, Under repair, Warranty expired, Expiring in 30 days), office/type/status filters, search, add/edit form built from the Asset Types config, detail + history.
   - Manager reports, with these filters and sections:
-    - range filter (Today / 7 / 30 days / All) and type filter;
+    - range filter (Today / 7 / 30 days / All), type filter and office filter;
     - KPI groups: Overall / IT Support / Infra & Suggestions;
-    - bars by issue, department, PC (IT only), and daily;
+    - bars by issue, department, PC (IT only), office, and daily;
     - a "Late IT tickets & delay reasons" table;
     - all tickets.
 - **Chat:** optimistic. The message appears instantly with "Sending…" and saves in the background; if saving fails, it is rolled back. Auto-refresh runs every 15 s (skipped while typing or sending). Timers tick every second on the client.
 - Remembers the user's name, mobile, PC and department in `localStorage`.
-- Mobile responsive: tabs become 2×2 and the issue grid has 2 columns.
+- Mobile responsive: tabs become 2 + 3 rows (short labels "Manager", "Assets") and the issue grid has 2 columns.
+- Gotcha fixed 14 Dec: clearing a form's error message on `change` (blur) made the Save button jump and the click miss. Clear it on `input` instead.
 
 ## 8. Decisions and history (so we don't redo them)
-1. Started as IT-only. Then added Infra + Suggestions, then photo/video, then a UI cleanup + logo, then the red `*` on required fields + faster chat, then forced light mode, then email alerts managed from the sheet, then manager tasks with a chosen deadline, then the FIFO queue for IT tickets + same-issue linking (12 Dec 2026), then passwords moved to Script Properties + a JSON API (`doPost`) so the page can be hosted on GitHub Pages (13 Dec 2026). As of 12 Dec the user had NOT yet deployed manager tasks; they planned to deploy tasks + queue together.
+1. Started as IT-only. Then added Infra + Suggestions, then photo/video, then a UI cleanup + logo, then the red `*` on required fields + faster chat, then forced light mode, then email alerts managed from the sheet, then manager tasks with a chosen deadline, then the FIFO queue for IT tickets + same-issue linking (12 Dec 2026), then passwords moved to Script Properties + a JSON API (`doPost`) so the page can be hosted on GitHub Pages (13 Dec 2026), then offices (Nagpur / Bangalore / Gurgaon, separate login + queue per office) and the configurable Asset Tracker (14 Dec 2026), then asset email / notes / Chip / RAM / Import list with template + check (17 Dec 2026; still not deployed, released together with offices). As of 12 Dec the user had NOT yet deployed manager tasks; they planned to deploy tasks + queue together.
 2. A Claude artifact was rejected because viewers would need claude.ai logins. Google Apps Script + Sheet was chosen instead.
 3. At first alerts were not needed. Email alerts were added later on request, with the recipients managed from the sheet (section 6b).
 4. Things bought for IT (mouse pad, headphones) are kept in stock, so there is **no separate SLA** for them.
@@ -152,12 +187,13 @@ All writes go through `withLock_` (LockService). `setCells_` does one read and o
 There is no access to real Google here. Code.gs was tested by running it in Node/Chromium with a **mock SpreadsheetApp / PropertiesService / LockService / DriveApp / Utilities**, and with a `google.script.run` shim (an optional delay simulates slow server calls). Index.html was loaded with the Code.gs functions injected into it, and the flows were driven with Playwright. Rebuild this harness when making changes, and keep client-side global names different from server-side ones (e.g. the client uses `UP_MAX_FILES` because the server has `MAX_FILES`).
 
 ## 10. Config knobs (top of Code.gs)
-`PAGE_URL`, `LOGO_URL`, `SLA_MINUTES`, `LINK_WINDOW_MIN`, `OFFICE_START_MIN`, `OFFICE_END_MIN`, `WORK_DAYS`, `IT_CATEGORIES`, `INFRA_CATEGORIES`, `MAX_FILES`, `MAX_FILE_MB`. Passwords: Script Properties (see section 3). In Index.html, `API_URL` (only for the GitHub copy) and `CAT_ICON` maps each category to an emoji; add an entry when you add a category.
+`PAGE_URL`, `LOGO_URL`, `OFFICES`, `DEFAULT_OFFICE`, `STAFF_NAMES`, `ASSET_STATUSES`, `ASSET_DEFAULT_TYPES` (only used when the Asset Types sheet is first created), `ASSET_EXPIRY_SOON_DAYS`, `SLA_MINUTES`, `LINK_WINDOW_MIN`, `OFFICE_START_MIN`, `OFFICE_END_MIN`, `WORK_DAYS`, `IT_CATEGORIES`, `INFRA_CATEGORIES`, `MAX_FILES`, `MAX_FILE_MB`. Passwords: Script Properties (see section 3). In Index.html, `API_URL` (only for the GitHub copy) and `CAT_ICON` maps each category to an emoji; add an entry when you add a category.
 
 ## 11. Ideas not built yet (possible add-ons)
 - ~~Email alerts~~ ✅ done (see 6b). Still open: WhatsApp alerts (needs the company's WhatsApp Business API provider, e.g. Interakt, Wati or Gupshup), and Google Chat or Slack webhooks.
 - Dropdown lists for departments and PC numbers (right now they are free text, with suggestions remembered per browser).
 - Staff can attach a photo in their replies.
+- Assets: link a ticket to an asset (e.g. pick the laptop from the asset list when raising a ticket), warranty-expiry email alerts, CSV/print of assets per person.
 - Rating or feedback from the user after a ticket is resolved.
 - Status changes shown instantly, like chat (they currently wait 2–3 s for the server).
 - Export / monthly report email to the manager.
