@@ -200,6 +200,40 @@ th{font-weight:600;color:var(--hb-muted)}
 .seg button[aria-pressed="true"]{background:var(--hb-surface);color:var(--hb-title)}
 .empty{text-align:center;padding:32px 16px;color:var(--hb-muted)}
 .section-title{display:flex;align-items:center;gap:8px;margin:24px 0 12px}
+.offices{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.offices .cat>span{justify-content:center;font-weight:600;min-height:46px}
+.tab .sm{display:none}
+@media (max-width:560px){nav.tabs{grid-template-columns:repeat(6,1fr)}.tab{grid-column:span 2}.tab[data-view=raise],.tab[data-view=mine]{grid-column:span 3}.tab .lg{display:none}.tab .sm{display:inline}}
+/* assets */
+.acard{padding:0;overflow:hidden}
+.ahead{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:14px 20px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit}
+.ahead:focus-visible{outline:2px solid var(--hb-accent-text);outline-offset:-2px;border-radius:var(--hb-r-lg)}
+.ast.Assigned{background:#e6f2fa;color:var(--hb-link)}
+.ast.Spare{background:var(--hb-success-soft);color:var(--hb-success-text)}
+.ast.Underrepair{background:var(--hb-warning-soft);color:var(--hb-warning-text)}
+.ast.Retired{background:var(--hb-chip);color:var(--hb-muted)}
+.exp.ok{background:var(--hb-accent-soft);color:var(--hb-accent-text)}
+.exp.soon{background:var(--hb-warning-soft);color:var(--hb-warning-text)}
+.exp.late{background:var(--hb-critical-soft);color:var(--hb-critical-text)}
+.dl{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:6px 16px;font-size:14px}
+.dl dt{color:var(--hb-muted)}
+.dl dd{margin:0;font-weight:600;word-break:break-word}
+.hist{display:grid;gap:6px;font-size:13px}
+.hist div{padding:8px 10px;border-radius:10px;background:var(--hb-surface);border:1px solid var(--hb-border)}
+.chips2{display:flex;gap:8px;flex-wrap:wrap}
+.imp-step{display:flex;gap:10px;align-items:baseline;font-weight:700;color:var(--hb-title)}
+.imp-step em{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--hb-accent-soft,#e6f6f2);color:var(--hb-accent-text);display:inline-grid;place-items:center;font-size:13px}
+.imp-help{font-size:13px;color:var(--hb-text-2)}
+.imp-help summary{cursor:pointer;font-weight:600;color:var(--hb-accent-text)}
+.imp-help ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.imp-tbl{max-height:360px;overflow:auto;border:1px solid var(--hb-border);border-radius:12px}
+.imp-tbl th{position:sticky;top:0;background:var(--hb-surface)}
+.imp-tbl .ok{color:var(--hb-success-text);font-weight:600;white-space:nowrap}
+.imp-tbl .bad{color:var(--hb-critical-text);font-weight:600}
+.imp-tbl tr.bad td{background:var(--hb-critical-soft)}
+.imp-def{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.imp-def select{padding:8px 10px}
+.chips2 .cat>span{min-height:40px;padding:8px 14px;justify-content:center;font-weight:600}
 </style>
 </head>
 <body>
@@ -216,7 +250,8 @@ th{font-weight:600;color:var(--hb-muted)}
     <button class="tab" role="tab" data-view="raise" aria-selected="true">Raise a ticket</button>
     <button class="tab" role="tab" data-view="mine" aria-selected="false">My tickets</button>
     <button class="tab" role="tab" data-view="admin" aria-selected="false">Admin</button>
-    <button class="tab" role="tab" data-view="manager" aria-selected="false">Manager reports</button>
+    <button class="tab" role="tab" data-view="manager" aria-selected="false"><span class="lg">Manager reports</span><span class="sm">Manager</span></button>
+    <button class="tab" role="tab" data-view="assets" aria-selected="false"><span class="lg">Asset tracker</span><span class="sm">Assets</span></button>
   </nav>
 
   <!-- RAISE -->
@@ -234,10 +269,12 @@ th{font-weight:600;color:var(--hb-muted)}
       <div class="cats" id="cats" role="radiogroup" aria-label="Issue type"></div>
       <div class="divider"></div>
       <div class="step"><em>3</em>Your details</div>
+      <div class="f" style="display:grid;gap:6px"><span style="font-weight:600;font-size:14px">Your office<span class="req">*</span></span>
+        <div class="cats offices" id="officeCats" role="radiogroup" aria-label="Your office"></div></div>
       <div class="grid2">
         <label class="f"><span>Your name<span class="req">*</span></span><input name="name" autocomplete="name" required></label>
         <label class="f"><span>Mobile number<span class="req">*</span></span><input name="mobile" inputmode="numeric" maxlength="14" placeholder="10 digit" required></label>
-        <label class="f" id="pcField"><span id="pcLabel">PC number<span class="req">*</span></span><input name="pcNo" placeholder="e.g. PC-12"></label>
+        <label class="f" id="pcField"><span id="pcLabel">PC no. / Laptop model <span class="muted" style="font-weight:500">(optional)</span></span><input name="pcNo" maxlength="40" placeholder="e.g. PC-12 or Dell Latitude 5420"></label>
         <label class="f" id="locField" hidden><span>Location / area <span class="muted" style="font-weight:500">(optional)</span></span><input name="location" placeholder="e.g. 2nd floor, meeting room"></label>
         <label class="f"><span>Department<span class="req">*</span></span><input name="department" list="deptList" placeholder="e.g. Sales" required></label>
       </div>
@@ -254,7 +291,7 @@ th{font-weight:600;color:var(--hb-muted)}
       </div>
       <div id="raiseErr"></div>
       <div class="row"><button class="hb-cta" type="submit" id="raiseBtn">Raise ticket</button>
-        <span class="muted" id="raiseNote">Dipesh will resolve it within 30 min (office hours).</span></div>
+        <span class="muted" id="raiseNote"></span></div>
     </form>
   </section>
 
@@ -312,14 +349,16 @@ th{font-weight:600;color:var(--hb-muted)}
           <button data-t="Suggestion" aria-pressed="false">Suggestions</button>
           <button data-t="tasks" aria-pressed="false">Tasks</button>
         </div>
+        <div class="seg" id="mgrOffice"></div>
       </div>
       <div id="taskDone"></div>
       <form class="hb-card stack" id="taskForm" hidden novalidate style="margin-bottom:16px">
         <div class="row" style="justify-content:space-between"><h2 style="margin:0">Assign a task</h2><span class="reqnote"><span class="req">*</span> Required</span></div>
-        <div class="step"><em>1</em>Which team?<span class="req">*</span></div>
+        <div class="step"><em>1</em>Which office and team?<span class="req">*</span></div>
+        <div class="cats offices" id="taskOffices" role="radiogroup" aria-label="Office"></div>
         <div class="types" style="grid-template-columns:1fr 1fr">
-          <label class="cat"><input type="radio" name="team" value="IT" checked><span><b>💻 IT team</b><small>Goes to Dipesh</small></span></label>
-          <label class="cat"><input type="radio" name="team" value="Infra"><span><b>🏢 Infra team</b><small>Goes to the infra team</small></span></label>
+          <label class="cat"><input type="radio" name="team" value="IT" checked><span><b>💻 IT team</b><small id="teamIT">IT person of this office</small></span></label>
+          <label class="cat"><input type="radio" name="team" value="Infra"><span><b>🏢 Infra team</b><small id="teamInfra">Infra team of this office</small></span></label>
         </div>
         <div class="divider"></div>
         <div class="step"><em>2</em>What needs to be done?</div>
@@ -338,12 +377,38 @@ th{font-weight:600;color:var(--hb-muted)}
         <div class="hb-card"><div class="hb-label">Issue type</div><h3 style="margin:4px 0 12px">Most common issues</h3><div class="bars" id="barCat"></div></div>
         <div class="hb-card"><div class="hb-label">Department</div><h3 style="margin:4px 0 12px">Department-wise tickets</h3><div class="bars" id="barDept"></div></div>
         <div class="hb-card"><div class="hb-label">PC</div><h3 style="margin:4px 0 12px">PCs with the most IT issues</h3><div class="bars" id="barPc"></div></div>
+        <div class="hb-card"><div class="hb-label">Office</div><h3 style="margin:4px 0 12px">Office-wise tickets</h3><div class="bars" id="barOffice"></div></div>
         <div class="hb-card"><div class="hb-label">Daily</div><h3 style="margin:4px 0 12px">Daily tickets (late = missed the deadline)</h3><div class="bars" id="barDay"></div></div>
       </div>
       <div class="section-title"><h3>Late tickets &amp; tasks · delay reasons</h3></div>
-      <div class="hb-card" style="overflow-x:auto"><table><thead><tr><th>Ticket</th><th>Issue</th><th>Raised by</th><th>Raised</th><th>Time taken</th><th>Reason</th></tr></thead><tbody id="lateTable"></tbody></table></div>
+      <div class="hb-card" style="overflow-x:auto"><table><thead><tr><th>Ticket</th><th>Office</th><th>Issue</th><th>Raised by</th><th>Raised</th><th>Time taken</th><th>Reason</th></tr></thead><tbody id="lateTable"></tbody></table></div>
       <div class="section-title"><h3>All tickets</h3><span class="muted">(click a ticket to see details and replies)</span></div>
       <div id="mgrList" class="stack"></div>
+    </div>
+  </section>
+
+  <!-- ASSETS -->
+  <section class="view" id="view-assets">
+    <div id="assetGate"></div>
+    <div id="assetBody" hidden>
+      <div class="row" style="margin-bottom:12px;justify-content:space-between">
+        <h2 style="margin:0">Asset tracker</h2>
+        <div class="row"><button class="btn primary" id="assetAdd" type="button">+ Add asset</button><button class="btn" id="assetImportBtn" type="button">⬆ Import list</button><button class="btn" id="assetRefresh" type="button">Refresh</button><button class="btn" type="button" data-logout>Logout</button></div>
+      </div>
+      <div id="assetDone"></div>
+      <form class="hb-card stack" id="assetForm" hidden novalidate style="margin-bottom:16px"></form>
+      <div class="hb-card stack" id="assetImport" hidden style="margin-bottom:16px"></div>
+      <div class="kpis" id="assetKpis"></div>
+      <div class="row" style="margin-bottom:8px">
+        <div class="seg" id="assetOffice"></div>
+        <div class="seg" id="assetType"></div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="seg" id="assetStatus"></div>
+        <span class="spacer"></span>
+        <input id="assetSearch" placeholder="Search name, serial, model…" style="max-width:240px">
+      </div>
+      <div id="assetList" class="stack"></div>
     </div>
   </section>
 </div>
@@ -364,6 +429,11 @@ const isIT = t => t.type === 'IT Support';
 const isTask = t => t.type === 'IT Task' || t.type === 'Infra Task';
 const famIT = t => t.type === 'IT Support' || t.type === 'IT Task';
 const TYPE_LABEL = { 'IT Task':'IT Task · from Manager', 'Infra Task':'Infra Task · from Manager' };
+const scopeOf = t => (famIT(t) ? 'IT' : 'Infra') + '@' + (t.office || '');
+const teamName = sc => (CFG.teamNames || {})[sc] || sc.replace('@', ' Team (') + ')';
+const hasFam = (sc, f) => (sc || []).some(x => x.split('@')[0] === f);
+const officesOf = sc => [...new Set((sc || []).map(x => x.split('@')[1]))];
+const officeChips = (name, sel) => (CFG.offices || []).map(o => `<label class="cat"><input type="radio" name="${name}" value="${esc(o)}" ${o === sel ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('');
 function addOfficeMs(start, ms) {
   let left = ms;
   for (let d = dayStart(start), i = 0; i < 400; d += DAY, i++) {
@@ -451,7 +521,7 @@ let TICKETS_BY_ID = {};
 const open = new Set(), drafts = {};
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const sess = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
-let staff = { pw: sess.get('pw'), role: sess.get('role'), scopes: JSON.parse(sess.get('scopes') || '[]') };
+let staff = { pw: sess.get('pw'), role: sess.get('role'), scopes: JSON.parse(sess.get('scopes') || '[]'), assets: sess.get('assets') === '1' };
 let allTickets = [], mineTickets = [];
 let sending = 0;
 
@@ -463,7 +533,7 @@ function show(v) {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'view-' + v));
   if (v === 'mine') loadMine();
-  if (v === 'admin' || v === 'manager') renderGate(v);
+  if (v === 'admin' || v === 'manager' || v === 'assets') renderGate(v);
 }
 
 /* ---------------- ticket card ---------------- */
@@ -476,7 +546,7 @@ function attLink(a) {
 const LINK_WINDOW = 60 * 6e4;
 function linkBox(t) {
   if (!isIT(t) || t.status === 'Resolved' || t.linkedTo || (t.linked && t.linked.length)) return '';
-  const cands = allTickets.filter(x => isIT(x) && x.id !== t.id && x.status !== 'Resolved' && !x.linkedTo && x.category === t.category && Math.abs(x.createdAt - t.createdAt) <= LINK_WINDOW);
+  const cands = allTickets.filter(x => isIT(x) && x.id !== t.id && x.status !== 'Resolved' && !x.linkedTo && x.category === t.category && x.office === t.office && Math.abs(x.createdAt - t.createdAt) <= LINK_WINDOW);
   if (!cands.length) return '';
   return `<div class="linkbox"><span>🔗 Same issue as another ticket?</span>
     <select data-linksel="${t.id}">${cands.map(x => `<option value="${esc(x.id)}">${esc(x.id)} · ${esc(x.category)} · ${esc(x.name)}</option>`).join('')}</select>
@@ -521,7 +591,7 @@ function ticketCard(t, mode) {
     <button class="thead" data-toggle="${t.id}" aria-expanded="${isOpen}">
       <div><div class="ttype">${esc(TYPE_LABEL[t.type] || t.type)}</div>
         <div class="ttitle">${isTask(t) ? '📋' : (CAT_ICON[t.category] || '')} ${esc(t.category === 'Suggestion' ? (t.description.length > 70 ? t.description.slice(0, 70) + '…' : t.description) : t.category)}</div>
-        <div class="meta"><span class="tid">${esc(t.id)}</span>${isTask(t) ? (t.dueAt ? `<span>Due ${fmt(t.dueAt)}</span>` : '') : `<span>${esc(t.name)}</span>`}${t.pcNo ? `<span>${esc(t.pcNo)}</span>` : ''}${t.location ? `<span>📍 ${esc(t.location)}</span>` : ''}${isTask(t) ? '' : `<span>${esc(t.department)}</span>`}${(t.attachments || []).length ? `<span>📎 ${t.attachments.length}</span>` : ''}${t.replies.length ? `<span>💬 ${t.replies.length}</span>` : ''}</div>
+        <div class="meta"><span class="tid">${esc(t.id)}</span>${t.office ? `<span>${esc(t.office)}</span>` : ''}${isTask(t) ? (t.dueAt ? `<span>Due ${fmt(t.dueAt)}</span>` : '') : `<span>${esc(t.name)}</span>`}${t.pcNo ? `<span>${esc(t.pcNo)}</span>` : ''}${t.location ? `<span>📍 ${esc(t.location)}</span>` : ''}${isTask(t) ? '' : `<span>${esc(t.department)}</span>`}${(t.attachments || []).length ? `<span>📎 ${t.attachments.length}</span>` : ''}${t.replies.length ? `<span>💬 ${t.replies.length}</span>` : ''}</div>
         ${unread ? `<div style="margin-top:8px"><span class="hb-chip newreply">● New reply</span></div>` : ''}</div>
       <div class="right"><span class="hb-chip st ${t.status.replace(/\s/g, '')}">${esc(t.status)}</span><span class="hb-chip timer ${ti.cls}" data-timer="${t.id}">${ti.text}</span></div>
     </button>${body}</article>`;
@@ -539,7 +609,7 @@ function wireList(el, mode, reload) {
         // show the message instantly, send it in the background
         const txt = (drafts[id] || '').trim(); if (!txt) { b.disabled = false; return; }
         const t = (mode === 'user' ? mineTickets : allTickets).find(x => x.id === id);
-        const author = mode === 'user' ? t.name : staff.role === 'manager' ? 'Manager' : (famIT(t) ? 'Dipesh (IT)' : 'Infra Team');
+        const author = mode === 'user' ? t.name : staff.role === 'manager' ? 'Manager' : teamName(scopeOf(t));
         const msg = { at: now(), author, role: mode === 'user' ? 'user' : staff.role, message: txt, pending: true };
         t.replies.push(msg); t.lastReplyBy = msg.role; drafts[id] = '';
         reload(false); sending++;
@@ -577,14 +647,20 @@ function renderRaiseType() {
   $('#cats').hidden = !cats.length;
   const it = raiseType === 'IT Support', sug = raiseType === 'Suggestion';
   $('#raiseTitle').textContent = it ? "What's the IT problem?" : sug ? 'Share your suggestion' : "What's the infra problem?";
-  $('#pcField').hidden = sug; $('#pcLabel').innerHTML = it ? 'PC number<span class="req">*</span>' : 'PC number <span class="muted" style="font-weight:500">(optional)</span>';
+  $('#pcField').hidden = sug;
   $('#catReq').hidden = sug;
   $('#locField').hidden = it;
   $('#descLabel').innerHTML = sug ? 'Your suggestion<span class="req">*</span>' : 'Describe the issue';
   $('#descOpt').textContent = sug ? '' : '(optional)';
   f.description.placeholder = sug ? 'What should we improve, and how?' : "Briefly describe what's happening…";
   $('#raiseBtn').textContent = sug ? 'Submit suggestion' : 'Raise ticket';
-  $('#raiseNote').textContent = it ? 'Dipesh resolves tickets one by one in order — 30 min each, office hours. Your clock starts when the tickets before yours are done.' : sug ? 'The team will review it and reply here.' : 'We will fix this as soon as possible.';
+  renderRaiseNote();
+}
+function renderRaiseNote() {
+  const f = $('#raiseForm'), o = (f.querySelector('input[name=office]:checked') || {}).value;
+  const it = raiseType === 'IT Support', sug = raiseType === 'Suggestion';
+  $('#raiseNote').textContent = it ? (o ? teamName('IT@' + o) : 'Your office IT person') + ' resolves tickets one by one in order — ' + CFG.slaMinutes + ' min each, office hours. Your clock starts when the tickets before yours are done.'
+    : sug ? 'The team will review it and reply here.' : 'We will fix this as soon as possible.';
 }
 const UP_MAX_FILES = 3, UP_MAX_MB = 20;
 let pickedFiles = [];
@@ -608,13 +684,17 @@ const toBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.
 function initRaise() {
   const f = $('#raiseForm');
   f.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => { $('#raiseErr').innerHTML = ''; renderRaiseType(); }));
+  $('#officeCats').innerHTML = officeChips('office', store.get('office'));
   renderRaiseType();
   ['name', 'mobile', 'pcNo', 'department'].forEach(k => { const v = store.get(k); if (v) f[k].value = v; });
   const depts = JSON.parse(store.get('depts') || '[]');
   $('#deptList').innerHTML = depts.map(d => `<option value="${esc(d)}">`).join('');
 }
 $('#raiseForm').addEventListener('input', e => { const el = e.target.closest('.invalid') || (e.target.name === 'category' && $('#cats')); if (el) el.classList.remove('invalid'); });
-$('#raiseForm').addEventListener('change', e => { if (e.target.name === 'category') $('#cats').classList.remove('invalid'); });
+$('#raiseForm').addEventListener('change', e => {
+  if (e.target.name === 'category') $('#cats').classList.remove('invalid');
+  if (e.target.name === 'office') { $('#officeCats').classList.remove('invalid'); renderRaiseNote(); }
+});
 ['input', 'change'].forEach(ev => $('#raiseForm').addEventListener(ev, () => { if ($('#raiseErr .msg') && !$('#raiseForm .invalid') && /required/.test($('#raiseErr').textContent)) $('#raiseErr').innerHTML = ''; }));
 $('#raiseForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -626,9 +706,9 @@ $('#raiseForm').addEventListener('submit', async e => {
   f.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
   const bad = [];
   if (!data.category) bad.push(['#cats', 'issue type']);
+  if (!data.office) bad.push(['#officeCats', 'office']);
   if (!(data.name || '').trim()) bad.push(['[name=name]', 'name']);
   if (data.mobile.length !== 10) bad.push(['#raiseForm [name=mobile]', '10-digit mobile number']);
-  if (it && !(data.pcNo || '').trim()) bad.push(['[name=pcNo]', 'PC number']);
   if (!(data.department || '').trim()) bad.push(['[name=department]', 'department']);
   if (sug && !(data.description || '').trim()) bad.push(['[name=description]', 'suggestion']);
   if (bad.length) {
@@ -648,17 +728,17 @@ $('#raiseForm').addEventListener('submit', async e => {
     }
     const uploaded = pickedFiles.length - failed.length;
     pickedFiles = []; renderFiles();
-    ['name', 'mobile', 'department'].forEach(k => store.set(k, data[k])); if (data.pcNo) store.set('pcNo', data.pcNo);
+    ['name', 'mobile', 'department', 'office'].forEach(k => store.set(k, data[k])); if (data.pcNo) store.set('pcNo', data.pcNo);
     const depts = new Set(JSON.parse(store.get('depts') || '[]')); depts.add(data.department); store.set('depts', JSON.stringify([...depts]));
     f.description.value = ''; f.location.value = ''; f.querySelectorAll('input[name=category]').forEach(i => i.checked = false);
     const outside = !inOffice(now());
     const line = it ? (r.queuePos > 1
-        ? `You are <b>#${r.queuePos} in the queue</b>. Dipesh will pick it up right after the tickets before yours. Track it in My tickets.`
+        ? `You are <b>#${r.queuePos} in the ${esc(r.office)} IT queue</b>. ${esc(r.team)} will pick it up right after the tickets before yours. Track it in My tickets.`
         : `Expected resolution by <b>${fmt(r.dueAt)}</b>.${outside ? ' (Outside office hours — the timer starts at 10 AM.)' : ''}`)
       : sug ? 'Thank you! The team will review your suggestion and reply here.' : 'We will fix this as soon as possible. You can track it in My tickets.';
     $('#raiseDone').innerHTML = `<div class="hb-card hb-card--teal stack" style="margin-bottom:16px">
       <div class="hb-label" style="color:var(--hb-accent-text)">${sug ? 'Suggestion submitted' : 'Ticket raised'}</div>
-      <h2 style="margin:0">${esc(r.id)} · ${it ? 'sent to IT' : sug ? 'received' : 'sent to Infra team'} ✓</h2>
+      <h2 style="margin:0">${esc(r.id)} · ${sug ? 'received' : 'sent to ' + esc(r.team)} ✓</h2>
       <div>${line}</div>
       ${uploaded ? `<div class="muted">📎 ${uploaded} file${uploaded > 1 ? 's' : ''} attached.</div>` : ''}
       ${failed.length ? `<div class="msg err">Ticket was raised, but these files could not be uploaded: ${esc(failed.join(', '))}</div>` : ''}
@@ -688,26 +768,28 @@ async function loadMine(fetch = true) {
 wireList($('#mineList'), 'user', f => loadMine(f));
 
 /* ---------------- staff login ---------------- */
+const GATES = { admin: ['#adminGate', '#adminBody', 'Admin login (IT / Infra)'], manager: ['#mgrGate', '#mgrBody', 'Manager login'], assets: ['#assetGate', '#assetBody', 'Asset tracker login'] };
+const allowed = (v, r) => v === 'assets' ? !!r.assets : v === 'admin' ? r.role === 'admin' : r.role === 'manager';
 function renderGate(v) {
-  const need = v === 'admin' ? ['admin'] : ['manager'];
-  const ok = staff.pw && need.includes(staff.role);
-  const gate = $(v === 'admin' ? '#adminGate' : '#mgrGate'), body = $(v === 'admin' ? '#adminBody' : '#mgrBody');
+  const ok = !!staff.pw && allowed(v, staff);
+  const gate = $(GATES[v][0]), body = $(GATES[v][1]);
   body.hidden = !ok;
-  if (ok) { gate.innerHTML = ''; loadAll(true); return; }
+  if (ok) { gate.innerHTML = ''; if (v === 'assets') loadAssets(true); else loadAll(true); return; }
   gate.innerHTML = `<form class="hb-card stack" style="max-width:380px;margin:24px auto">
-    <h3>${v === 'admin' ? 'Admin login (IT / Infra)' : 'Manager login'}</h3>
+    <h3>${GATES[v][2]}</h3>
     <label class="f">Password<input type="password" name="pw" autocomplete="current-password" required></label>
     <div class="gerr"></div><button class="hb-cta">Login</button></form>`;
   gate.querySelector('form').onsubmit = async e => {
     e.preventDefault(); const pw = e.target.pw.value;
     try {
       const r = await api('login', pw);
-      if (!need.includes(r.role)) throw new Error('This password is not valid for this section.');
-      staff = { pw, role: r.role, scopes: r.scopes }; sess.set('pw', pw); sess.set('role', r.role); sess.set('scopes', JSON.stringify(r.scopes)); adminType = 'all'; renderGate(v);
+      if (!allowed(v, r)) throw new Error('This password is not valid for this section.');
+      staff = { pw, role: r.role, scopes: r.scopes, assets: !!r.assets }; sess.set('pw', pw); sess.set('role', r.role); sess.set('scopes', JSON.stringify(r.scopes)); sess.set('assets', r.assets ? '1' : null);
+      adminType = 'all'; adminOffice = 'all'; allTickets = []; renderGate(v);
     } catch (x) { gate.querySelector('.gerr').innerHTML = `<div class="msg err">${esc(x.message)}</div>`; }
   };
 }
-document.querySelectorAll('[data-logout]').forEach(b => b.onclick = () => { staff = {}; sess.set('pw', null); sess.set('role', null); sess.set('scopes', null); renderGate(current); });
+document.querySelectorAll('[data-logout]').forEach(b => b.onclick = () => { staff = {}; sess.set('pw', null); sess.set('role', null); sess.set('scopes', null); sess.set('assets', null); renderGate(current); });
 
 async function loadAll(fetch) {
   if (fetch) {
@@ -724,27 +806,33 @@ $('#adminFilter').addEventListener('click', e => { const b = e.target.closest('b
 $('#adminSearch').addEventListener('input', () => renderAdmin());
 $('#adminRefresh').onclick = () => loadAll(true);
 function kpi(label, value, sub) { return `<div class="hb-card kpi"><div class="hb-label">${label}</div><div class="v">${value}${sub ? ` <small>${sub}</small>` : ''}</div></div>`; }
-let adminType = 'all';
+let adminType = 'all', adminOffice = 'all';
 $('#adminType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; adminType = b.dataset.t; renderAdmin(); });
 const sortKey = t => (isIT(t) && !t.dueAt && t.queuePos) ? 1e15 + t.queuePos : t.linkedTo ? 2e15 + t.createdAt : (t.dueAt || t.createdAt);
 function renderAdmin() {
   const n = now(), today = dkey(n);
   const sc = staff.scopes || [];
-  const types = [['all', 'All types']].concat(sc.includes('IT') ? [['IT Support', 'IT Support'], ['IT Task', 'IT tasks']] : [], sc.includes('Infra') ? [['Infra Issue', 'Infra'], ['Suggestion', 'Suggestions'], ['Infra Task', 'Infra tasks']] : []);
+  const types = [['all', 'All types']].concat(hasFam(sc, 'IT') ? [['IT Support', 'IT Support'], ['IT Task', 'IT tasks']] : [], hasFam(sc, 'Infra') ? [['Infra Issue', 'Infra'], ['Suggestion', 'Suggestions'], ['Infra Task', 'Infra tasks']] : []);
   if (!types.some(x => x[0] === adminType)) adminType = 'all';
   $('#adminType').hidden = types.length <= 2;
   $('#adminType').innerHTML = types.map(([k, l]) => `<button data-t="${k}" aria-pressed="${k === adminType}">${l}</button>`).join('');
-  const base = allTickets.filter(t => adminType === 'all' || t.type === adminType);
+  const offs = officesOf(sc);
+  if (!offs.includes(adminOffice)) adminOffice = 'all';
+  if (!$('#adminOffice')) $('#adminType').insertAdjacentHTML('afterend', '<div class="seg" id="adminOffice"></div>');
+  $('#adminOffice').hidden = offs.length < 2;
+  $('#adminOffice').innerHTML = [['all', 'All offices']].concat(offs.map(o => [o, o])).map(([k, l]) => `<button data-o="${esc(k)}" aria-pressed="${k === adminOffice}">${esc(l)}</button>`).join('');
+  $('#adminOffice').onclick = e => { const b = e.target.closest('button'); if (!b) return; adminOffice = b.dataset.o; renderAdmin(); };
+  const base = allTickets.filter(t => (adminType === 'all' || t.type === adminType) && (adminOffice === 'all' || t.office === adminOffice));
   const pend = base.filter(t => t.status !== 'Resolved');
   const resToday = base.filter(t => t.status === 'Resolved' && dkey(t.resolvedAt) === today);
-  const showIT = sc.includes('IT') && (adminType === 'all' || adminType === 'IT Support');
+  const showIT = hasFam(sc, 'IT') && (adminType === 'all' || adminType === 'IT Support');
   $('#adminKpis').innerHTML = kpi('Open', base.filter(t => t.status === 'Open').length)
     + kpi('In progress', base.filter(t => t.status === 'In Progress').length)
     + kpi('Overdue', pend.filter(t => t.dueAt && n >= t.dueAt).length)
     + kpi('Resolved today', resToday.length, showIT && resToday.some(isIT) ? resToday.filter(t => isIT(t) && !t.delayed).length + ' IT on-time' : '');
   const q = $('#adminSearch').value.trim().toLowerCase();
   let list = base.filter(t => adminFilter === 'all' ? true : adminFilter === 'active' ? t.status !== 'Resolved' : t.status === adminFilter);
-  if (q) list = list.filter(t => [t.id, t.name, t.pcNo, t.location, t.department, t.category, t.type, t.mobile].join(' ').toLowerCase().includes(q));
+  if (q) list = list.filter(t => [t.id, t.name, t.pcNo, t.location, t.department, t.category, t.type, t.mobile, t.office].join(' ').toLowerCase().includes(q));
   if (adminFilter !== 'Resolved' && adminFilter !== 'all') list = list.slice().sort((a, b) => sortKey(a) - sortKey(b));
   $('#adminList').innerHTML = list.length ? list.map(t => ticketCard(t, 'admin')).join('') : `<div class="empty">${adminFilter === 'active' ? '🎉 No pending tickets.' : 'Nothing found.'}</div>`;
 }
@@ -755,7 +843,8 @@ let mgrRange = '7';
 $('#mgrRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mgrRange = b.dataset.r;
   $('#mgrRange').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderManager(); });
 $('#mgrRefresh').onclick = () => loadAll(true);
-let mgrType = 'all';
+let mgrType = 'all', mgrOffice = 'all';
+$('#mgrOffice').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mgrOffice = b.dataset.o; renderManager(); });
 $('#mgrType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mgrType = b.dataset.t;
   $('#mgrType').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderManager(); });
 function bars(el, entries, max, lateOf) {
@@ -769,7 +858,8 @@ function count(list, key) { const m = {}; list.forEach(t => m[t[key]] = (m[t[key
 function renderManager() {
   const n = now();
   const from = mgrRange === 'all' ? 0 : mgrRange === 'today' ? dayStart(n) : dayStart(n) - (Number(mgrRange) - 1) * DAY;
-  const list = allTickets.filter(t => t.createdAt >= from && (mgrType === 'all' || (mgrType === 'tasks' ? isTask(t) : t.type === mgrType)));
+  $('#mgrOffice').innerHTML = [['all', 'All offices']].concat((CFG.offices || []).map(o => [o, o])).map(([k, l]) => `<button data-o="${esc(k)}" aria-pressed="${k === mgrOffice}">${esc(l)}</button>`).join('');
+  const list = allTickets.filter(t => t.createdAt >= from && (mgrOffice === 'all' || t.office === mgrOffice) && (mgrType === 'all' || (mgrType === 'tasks' ? isTask(t) : t.type === mgrType)));
   const isLate = t => !!t.dueAt && (t.delayed || (t.status !== 'Resolved' && n >= t.dueAt));
   const itList = list.filter(t => isIT(t) && !t.linkedTo), infra = list.filter(t => !isIT(t) && !isTask(t)), tasks = list.filter(isTask);
   const tRes = tasks.filter(t => t.status === 'Resolved'), tOn = tRes.filter(t => !t.delayed).length;
@@ -792,14 +882,15 @@ function renderManager() {
   bars($('#barCat'), count(noTasks, 'category'), 0, lateBy('category'));
   bars($('#barDept'), count(noTasks, 'department'), 0, lateBy('department'));
   bars($('#barPc'), count(itList.filter(t => t.pcNo), 'pcNo').slice(0, 8), 0, lateBy('pcNo'));
+  bars($('#barOffice'), count(list, 'office'), 0, lateBy('office'));
   const days = {}; list.forEach(t => { const k = fmt(t.createdAt, { hour: undefined, minute: undefined, weekday: 'short' }); days[k] = days[k] || { n: 0, late: 0, ts: t.createdAt }; days[k].n++; if (isLate(t)) days[k].late++; });
   const dayEntries = Object.entries(days).sort((a, b) => b[1].ts - a[1].ts).slice(0, 10);
   bars($('#barDay'), dayEntries.map(([k, v]) => [k, v.n]), 0, k => days[k].late);
   $('#barDay').insertAdjacentHTML('beforeend', '<div class="row muted" style="font-size:12px;margin-top:4px"><span class="hb-chip"><span style="width:10px;height:10px;border-radius:3px;background:var(--hb-s1)"></span>On time / pending</span><span class="hb-chip"><span style="width:10px;height:10px;border-radius:3px;background:var(--hb-s3)"></span>Late</span></div>');
   $('#lateTable').innerHTML = lateAll.length ? lateAll.map(t => {
     const m = t.status === 'Resolved' ? t.resolutionMins : mins(officeMs(t.createdAt, n));
-    return `<tr><td><b>${esc(t.id)}</b><br><span class="muted">${esc(t.status)}</span></td><td>${esc(t.category)}</td><td>${isTask(t) ? 'Task · ' + esc(t.timeGiven) : esc(t.name)}<br><span class="muted">${esc([t.pcNo, isTask(t) ? (famIT(t) ? 'IT team' : 'Infra team') : t.department].filter(Boolean).join(' · '))}</span></td><td class="num">${fmt(t.createdAt)}</td><td class="num">${dur(m)}${t.status !== 'Resolved' ? ' (ongoing)' : ''}</td><td>${t.delayReason ? esc(t.delayReason) : '<span style="color:var(--hb-critical-text);font-weight:600">No reason given</span>'}</td></tr>`;
-  }).join('') : '<tr><td colspan="6" class="muted">🎉 Nothing late in this period.</td></tr>';
+    return `<tr><td><b>${esc(t.id)}</b><br><span class="muted">${esc(t.status)}</span></td><td>${esc(t.office)}</td><td>${esc(t.category)}</td><td>${isTask(t) ? 'Task · ' + esc(t.timeGiven) : esc(t.name)}<br><span class="muted">${esc([t.pcNo, isTask(t) ? teamName(scopeOf(t)) : t.department].filter(Boolean).join(' · '))}</span></td><td class="num">${fmt(t.createdAt)}</td><td class="num">${dur(m)}${t.status !== 'Resolved' ? ' (ongoing)' : ''}</td><td>${t.delayReason ? esc(t.delayReason) : '<span style="color:var(--hb-critical-text);font-weight:600">No reason given</span>'}</td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="muted">🎉 Nothing late in this period.</td></tr>';
   $('#mgrList').innerHTML = list.length ? list.map(t => ticketCard(t, 'manager')).join('') : '<div class="empty">No tickets in this period.</div>';
 }
 wireList($('#mgrList'), 'manager', f => loadAll(f));
@@ -814,9 +905,16 @@ function updateDuePreview() {
   $('#duePreview').innerHTML = m ? `Due by <b>${fmt(addOfficeMs(now(), m[1] * 6e4))}</b> <span class="muted">(office hours only)</span>`
     : 'Counted in office hours (10 AM – 6 PM, Mon–Sat). 1 day = 8 office hours.';
 }
-$('#taskOpen').onclick = () => { const f = $('#taskForm'); f.hidden = !f.hidden; $('#taskDone').innerHTML = ''; if (!f.hidden) { if (!$('#deadlines').children.length) renderDeadlines(); f.title.focus(); } };
+function renderTaskTeams() {
+  const o = ($('#taskForm').querySelector('input[name=office]:checked') || {}).value;
+  $('#teamIT').textContent = o ? 'Goes to ' + teamName('IT@' + o) : 'Choose the office first';
+  $('#teamInfra').textContent = o ? 'Goes to ' + teamName('Infra@' + o) : 'Choose the office first';
+}
+$('#taskOpen').onclick = () => { const f = $('#taskForm'); f.hidden = !f.hidden; $('#taskDone').innerHTML = '';
+  if (!f.hidden) { if (!$('#deadlines').children.length) renderDeadlines(); if (!$('#taskOffices').children.length) { $('#taskOffices').innerHTML = officeChips('office', ''); renderTaskTeams(); } f.title.focus(); } };
 $('#taskCancel').onclick = () => { $('#taskForm').hidden = true; };
-$('#taskForm').addEventListener('change', e => { if (e.target.name === 'deadline') { $('#deadlines').classList.remove('invalid'); updateDuePreview(); } });
+$('#taskForm').addEventListener('change', e => { if (e.target.name === 'deadline') { $('#deadlines').classList.remove('invalid'); updateDuePreview(); }
+  if (e.target.name === 'office') { $('#taskOffices').classList.remove('invalid'); renderTaskTeams(); } });
 $('#taskForm').addEventListener('input', e => e.target.classList.remove('invalid'));
 $('#taskForm').addEventListener('input', () => { if (!$('#taskForm .invalid')) $('#taskErr').innerHTML = ''; });
 $('#taskForm').addEventListener('change', () => { if (!$('#taskForm .invalid')) $('#taskErr').innerHTML = ''; });
@@ -826,18 +924,408 @@ $('#taskForm').addEventListener('submit', async e => {
   const err = m => $('#taskErr').innerHTML = m ? `<div class="msg err">${esc(m)}</div>` : '';
   f.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
   const bad = [];
+  if (!data.office) { $('#taskOffices').classList.add('invalid'); bad.push('office'); }
   if (!(data.title || '').trim()) { f.title.classList.add('invalid'); bad.push('task'); }
   if (!data.deadline) { $('#deadlines').classList.add('invalid'); bad.push('time given'); }
   if (bad.length) return err('Please fill the required fields: ' + bad.join(', ') + '.');
   err(''); const btn = $('#taskBtn'); btn.disabled = true; btn.textContent = 'Assigning…';
   try {
     const r = await api('createTask', staff.pw, data);
-    f.reset(); f.hidden = true; updateDuePreview();
+    f.reset(); f.hidden = true; updateDuePreview(); renderTaskTeams();
     $('#taskDone').innerHTML = `<div class="hb-card hb-card--teal stack" style="margin-bottom:16px"><div class="hb-label" style="color:var(--hb-accent-text)">Task assigned</div>
-      <h2 style="margin:0">${esc(r.id)} · sent to ${data.team === 'IT' ? 'Dipesh (IT)' : 'Infra team'} ✓</h2><div>Time given: <b>${esc(r.timeGiven)}</b> · due by <b>${fmt(r.dueAt)}</b></div></div>`;
+      <h2 style="margin:0">${esc(r.id)} · sent to ${esc(r.team)} ✓</h2><div>Time given: <b>${esc(r.timeGiven)}</b> · due by <b>${fmt(r.dueAt)}</b></div></div>`;
     await loadAll(true);
   } catch (x) { err(x.message); }
   btn.disabled = false; btn.textContent = 'Assign task';
+});
+
+/* ---------------- asset tracker ---------------- */
+let A = { types: [], statuses: [], offices: [], assets: [], expirySoonDays: 30 };
+let aOffice = 'all', aType = 'all', aStatus = 'active', aEditing = null;
+const aOpen = new Set(), aHist = {};
+const typeOf = name => A.types.find(t => t.name === name);
+const fieldVisible = (f, vals) => !f.showWhen || String(vals[f.showWhen.field] || '').trim().toLowerCase() === f.showWhen.value.toLowerCase();
+const fmtDate = d => d ? new Date(d + 'T00:00:00+05:30').toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }) : '';
+function expiryInfo(d) {
+  if (!d) return null;
+  const days = Math.round((new Date(d + 'T00:00:00+05:30').getTime() - dayStart(now())) / DAY);
+  if (days < 0) return { cls: 'late', days, text: 'expired ' + fmtDate(d) };
+  if (days <= A.expirySoonDays) return { cls: 'soon', days, text: days === 0 ? 'expires today' : 'expires in ' + days + ' day' + (days > 1 ? 's' : '') };
+  return { cls: 'ok', days, text: 'till ' + fmtDate(d) };
+}
+const expiries = a => { const t = typeOf(a.type); return t ? t.fields.filter(f => f.input === 'Expiry date' && a.fields[f.name]).map(f => ({ f, i: expiryInfo(a.fields[f.name]) })) : []; };
+const mainField = t => t && (t.fields.find(f => /model|name/i.test(f.name)) || t.fields.find(f => f.input === 'Text'));
+
+async function loadAssets(fetch) {
+  if (fetch) {
+    try { A = await api('getAssetData', staff.pw); }
+    catch (e) { $('#assetList').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  }
+  renderAssets();
+}
+function seg(el, items, cur, attr) {
+  el.innerHTML = items.map(([k, l]) => `<button data-${attr}="${esc(k)}" aria-pressed="${k === cur}">${esc(l)}</button>`).join('');
+}
+function renderAssets() {
+  if (aType !== 'all' && !typeOf(aType)) aType = 'all';
+  seg($('#assetOffice'), [['all', 'All offices']].concat(A.offices.map(o => [o, o])), aOffice, 'o');
+  seg($('#assetType'), [['all', 'All types']].concat(A.types.map(t => [t.name, t.name])), aType, 't');
+  seg($('#assetStatus'), [['active', 'In use + spare'], ...A.statuses.map(s => [s, s]), ['all', 'All']], aStatus, 's');
+  const base = A.assets.filter(a => (aOffice === 'all' || a.office === aOffice) && (aType === 'all' || a.type === aType));
+  const live = base.filter(a => a.status !== 'Retired');
+  const exp = live.flatMap(expiries);
+  const by = s => live.filter(a => a.status === s).length;
+  $('#assetKpis').innerHTML = kpi('Total', live.length, base.length > live.length ? '+' + (base.length - live.length) + ' retired' : '')
+    + kpi('Assigned', by('Assigned')) + kpi('Spare', by('Spare')) + kpi('Under repair', by('Under repair'))
+    + kpi('Warranty expired', exp.filter(x => x.i.cls === 'late').length)
+    + kpi('Expiring in ' + A.expirySoonDays + ' days', exp.filter(x => x.i.cls === 'soon').length);
+  const q = $('#assetSearch').value.trim().toLowerCase();
+  let list = base.filter(a => aStatus === 'all' ? true : aStatus === 'active' ? a.status !== 'Retired' : a.status === aStatus);
+  if (q) list = list.filter(a => [a.id, a.office, a.type, a.status, a.assignedTo, a.assignedEmail, a.notes, ...Object.values(a.fields)].join(' ').toLowerCase().includes(q));
+  $('#assetList').innerHTML = list.length ? list.map(assetCard).join('')
+    : `<div class="empty">${A.assets.length ? 'Nothing found.' : 'No assets yet. Click <b>+ Add asset</b> to add the first one.'}</div>`;
+}
+function assetCard(a) {
+  const t = typeOf(a.type), mf = mainField(t), isOpen = aOpen.has(a.id);
+  const title = (mf && a.fields[mf.name]) || a.type;
+  const metaFields = t ? t.fields.filter(f => f !== mf && f.input !== 'Expiry date' && a.fields[f.name]).slice(0, 4) : [];
+  const exp = expiries(a);
+  let body = '';
+  if (isOpen) {
+    const rows = [['Office', a.office], ['Asset type', a.type], ['Status', a.status], ['Assigned to', a.assignedTo], ['Employee email', a.assignedEmail]]
+      .concat(t ? t.fields.filter(f => a.fields[f.name]).map(f => [f.name, f.input === 'Date' || f.input === 'Expiry date' ? fmtDate(a.fields[f.name]) : a.fields[f.name]]) : Object.entries(a.fields))
+      .concat([['Notes', a.notes], ['Last updated', a.updatedAt ? fmt(a.updatedAt) + (a.updatedBy ? ' · ' + a.updatedBy : '') : '']]).filter(r => r[1]);
+    const h = aHist[a.id];
+    body = `<div class="tbody">
+      <dl class="dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <div class="row"><button class="btn primary" data-aedit="${esc(a.id)}">✏️ Edit</button>${a.status !== 'Spare' && a.status !== 'Retired' ? `<button class="btn" data-aspare="${esc(a.id)}">Move to spare</button>` : ''}</div>
+      <div class="hb-label">History</div>
+      <div class="hist">${h ? (h.length ? h.map(x => `<div><b>${esc(x.action)}</b> <span class="muted">· ${fmt(x.at)} · ${esc(x.by)}</span><br>${esc(x.changes)}</div>`).join('') : '<span class="muted">No history yet.</span>') : '<span class="muted">Loading…</span>'}</div>
+    </div>`;
+  }
+  return `<article class="hb-card acard">
+    <button class="ahead" data-atoggle="${esc(a.id)}" aria-expanded="${isOpen}">
+      <div><div class="ttype">${esc(a.type)}</div><div class="ttitle">${esc(title)}</div>
+        <div class="meta"><span class="tid">${esc(a.id)}</span><span>${esc(a.office)}</span>${metaFields.map(f => `<span>${esc(f.input === 'Yes/No' ? f.name + ': ' + a.fields[f.name] : f.input === 'Date' ? f.name + ' ' + fmtDate(a.fields[f.name]) : a.fields[f.name])}</span>`).join('')}${a.assignedTo ? `<span>👤 ${esc(a.assignedTo)}</span>` : ''}${a.notes ? `<span title="${esc(a.notes)}">📝 Note</span>` : ''}</div></div>
+      <div class="right"><span class="hb-chip ast ${a.status.replace(/\s/g, '')}">${esc(a.status)}</span>${exp.map(x => `<span class="hb-chip exp ${x.i.cls}">${esc(x.f.name.replace(/\s*expiry\s*/i, '') || 'Expiry')} ${esc(x.i.text)}</span>`).join('')}</div>
+    </button>${body}</article>`;
+}
+['#assetOffice', '#assetType', '#assetStatus'].forEach(sel => $(sel).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.o) aOffice = b.dataset.o; if (b.dataset.t) aType = b.dataset.t; if (b.dataset.s) aStatus = b.dataset.s;
+  renderAssets();
+}));
+$('#assetSearch').addEventListener('input', () => renderAssets());
+$('#assetRefresh').onclick = () => loadAssets(true);
+$('#assetList').addEventListener('click', async e => {
+  const tg = e.target.closest('[data-atoggle]');
+  if (tg) {
+    const id = tg.dataset.atoggle;
+    if (aOpen.has(id)) aOpen.delete(id); else { aOpen.add(id); api('getAssetHistory', staff.pw, id).then(h => { aHist[id] = h; renderAssets(); }).catch(() => { aHist[id] = []; renderAssets(); }); }
+    renderAssets(); return;
+  }
+  const ed = e.target.closest('[data-aedit]');
+  if (ed) { openAssetForm(A.assets.find(a => a.id === ed.dataset.aedit)); return; }
+  const sp = e.target.closest('[data-aspare]');
+  if (sp) {
+    const a = A.assets.find(x => x.id === sp.dataset.aspare);
+    if (!confirm(`Move ${a.id} to spare? It will no longer be assigned to ${a.assignedTo || 'anyone'}.`)) return;
+    sp.disabled = true;
+    try { await api('saveAsset', staff.pw, Object.assign({}, a, { status: 'Spare', assignedTo: '', assignedEmail: '' })); delete aHist[a.id]; await loadAssets(true); aOpen.has(a.id) && api('getAssetHistory', staff.pw, a.id).then(h => { aHist[a.id] = h; renderAssets(); }); }
+    catch (x) { alert(x.message); sp.disabled = false; }
+  }
+});
+
+/* add / edit form */
+function fieldInput(f, v) {
+  const req = f.required ? '<span class="req">*</span>' : ' <span class="muted" style="font-weight:500">(optional)</span>';
+  const nm = 'f:' + f.name;
+  let ctl;
+  if (f.input === 'Dropdown' || f.input === 'Yes/No') {
+    ctl = f.options.length <= 5
+      ? `<div class="chips2 cats" data-fwrap="${esc(f.name)}">${f.options.map(o => `<label class="cat"><input type="radio" name="${esc(nm)}" value="${esc(o)}" ${String(v).toLowerCase() === o.toLowerCase() ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`
+      : `<select name="${esc(nm)}" data-fwrap="${esc(f.name)}"><option value="">Choose…</option>${f.options.map(o => `<option ${String(v).toLowerCase() === o.toLowerCase() ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  } else {
+    const type = f.input === 'Number' ? 'number' : (f.input === 'Date' || f.input === 'Expiry date') ? 'date' : 'text';
+    ctl = `<input name="${esc(nm)}" type="${type}" maxlength="200" value="${esc(v || '')}" data-fwrap="${esc(f.name)}">`;
+  }
+  return `<div class="f" style="display:grid;gap:6px" data-field="${esc(f.name)}"><span style="font-weight:600;font-size:14px">${esc(f.name)}${req}</span>${ctl}</div>`;
+}
+function formValues() {
+  const f = $('#assetForm'), d = new FormData(f), fields = {};
+  for (const [k, v] of d.entries()) if (k.startsWith('f:')) fields[k.slice(2)] = String(v).trim();
+  return { office: d.get('office') || '', type: d.get('atype') || '', status: d.get('status') || '', assignedTo: (d.get('assignedTo') || '').trim(), assignedEmail: (d.get('assignedEmail') || '').trim(), notes: (d.get('notes') || '').trim(), fields };
+}
+function openAssetForm(asset) {
+  aEditing = asset || null;
+  const a = asset || { office: aOffice !== 'all' ? aOffice : '', type: aType !== 'all' ? aType : '', status: 'Spare', assignedTo: '', assignedEmail: '', notes: '', fields: {} };
+  const f = $('#assetForm');
+  f.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${asset ? 'Edit ' + esc(asset.id) : 'Add an asset'}</h2><span class="reqnote"><span class="req">*</span> Required</span></div>
+    <div class="step"><em>1</em>Office<span class="req">*</span></div>
+    <div class="cats offices" id="aOffices">${officeChips('office', a.office)}</div>
+    <div class="divider"></div>
+    <div class="step"><em>2</em>Asset type<span class="req">*</span></div>
+    <div class="cats offices" id="aTypes">${A.types.map(t => `<label class="cat"><input type="radio" name="atype" value="${esc(t.name)}" ${t.name === a.type ? 'checked' : ''}><span>${esc(t.name)}</span></label>`).join('') || '<span class="muted">Add asset types in the "Asset Types" sheet first.</span>'}</div>
+    <div class="divider"></div>
+    <div class="step"><em>3</em>Details</div>
+    <div class="grid2" id="aFields"></div>
+    <div class="divider"></div>
+    <div class="step"><em>4</em>Who has it?<span class="req">*</span></div>
+    <div class="chips2 cats" id="aStatusPick">${A.statuses.map(s => `<label class="cat"><input type="radio" name="status" value="${esc(s)}" ${s === a.status ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div>
+    <div class="grid2">
+      <label class="f" id="aAssigned"><span id="aAssignedLbl">Assigned to</span><input name="assignedTo" maxlength="80" placeholder="Employee's name" value="${esc(a.assignedTo)}"></label>
+      <label class="f" id="aEmail"><span>Employee email <span class="muted" style="font-weight:500">(optional)</span></span><input name="assignedEmail" type="email" maxlength="120" placeholder="name@habuild.in" value="${esc(a.assignedEmail || '')}"></label>
+    </div>
+    <label class="f"><span>Notes <span class="muted" style="font-weight:500">(optional)</span></span><textarea name="notes" maxlength="1000" placeholder="e.g. charger missing, also uses a BenQ 24&quot; monitor, Apple coverage expired">${esc(a.notes)}</textarea></label>
+    <div id="aErr"></div>
+    <div class="row"><button class="hb-cta" type="submit" id="aSave">${asset ? 'Save changes' : 'Add asset'}</button><button class="btn" type="button" id="aCancel">Cancel</button></div>`;
+  f.hidden = false; $('#assetDone').innerHTML = '';
+  renderAssetFields(a.fields); renderAssigned();
+  $('#aCancel').onclick = () => { f.hidden = true; aEditing = null; };
+  f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderAssetFields(keep) {
+  const vals = Object.assign({}, keep || formValues().fields);
+  const t = typeOf(formValues().type);
+  $('#aFields').innerHTML = t ? t.fields.filter(f => fieldVisible(f, vals)).map(f => fieldInput(f, vals[f.name] || '')).join('') || '<span class="muted">No extra details for this type.</span>'
+    : '<span class="muted">Choose the asset type to see its fields.</span>';
+}
+function renderAssigned() {
+  const st = formValues().status;
+  $('#aAssigned').hidden = $('#aEmail').hidden = !(st === 'Assigned' || st === 'Under repair');
+  $('#aAssignedLbl').innerHTML = st === 'Assigned' ? 'Assigned to<span class="req">*</span>' : 'Assigned to <span class="muted" style="font-weight:500">(optional)</span>';
+}
+$('#assetAdd').onclick = () => { const f = $('#assetForm'); $('#assetImport').hidden = true; if (!f.hidden && !aEditing) { f.hidden = true; return; } openAssetForm(null); };
+$('#assetForm').addEventListener('change', e => {
+  const n = e.target.name || '';
+  e.target.closest('.invalid') && e.target.closest('.invalid').classList.remove('invalid');
+  if (n === 'atype') renderAssetFields(formValues().fields);
+  else if (n.startsWith('f:')) { const t = typeOf(formValues().type); if (t && t.fields.some(f => f.showWhen && f.showWhen.field === n.slice(2))) renderAssetFields(); }
+  if (n === 'status') renderAssigned();
+  if (!$('#assetForm .invalid')) $('#aErr').innerHTML = '';
+});
+$('#assetForm').addEventListener('input', e => {
+  if (e.target.classList.contains('invalid')) e.target.classList.remove('invalid');
+  if (!$('#assetForm .invalid')) $('#aErr').innerHTML = '';   // clear while typing, so the Save button does not jump when clicked
+});
+$('#assetForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = formValues(), t = typeOf(d.type), bad = [];
+  $('#assetForm').querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+  const mark = (sel, label) => { const el = $(sel); if (el) el.classList.add('invalid'); bad.push(label); };
+  if (!d.office) mark('#aOffices', 'office');
+  if (!t) mark('#aTypes', 'asset type');
+  if (t) t.fields.forEach(f => { if (f.required && fieldVisible(f, d.fields) && !d.fields[f.name]) mark(`[data-field="${CSS.escape(f.name)}"] [data-fwrap]`, f.name); });
+  if (!d.status) mark('#aStatusPick', 'status');
+  if (d.status === 'Assigned' && !d.assignedTo) mark('#assetForm [name=assignedTo]', 'assigned to');
+  if (d.assignedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.assignedEmail)) mark('#assetForm [name=assignedEmail]', 'a valid email');
+  const err = m => $('#aErr').innerHTML = m ? `<div class="msg err">${esc(m)}</div>` : '';
+  if (bad.length) { const first = $('#assetForm .invalid'); first && first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return err('Please fill: ' + bad.join(', ') + '.'); }
+  err(''); const btn = $('#aSave'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    if (aEditing) d.id = aEditing.id;
+    const r = await api('saveAsset', staff.pw, d);
+    $('#assetForm').hidden = true;
+    const id = r.asset.id; delete aHist[id];
+    $('#assetDone').innerHTML = `<div class="hb-card hb-card--teal" style="margin-bottom:16px"><div class="hb-label" style="color:var(--hb-accent-text)">${aEditing ? (r.changed ? 'Saved' : 'Nothing changed') : 'Asset added'}</div>
+      <h3 style="margin-top:4px">${esc(id)} · ${esc(r.asset.type)} · ${esc(r.asset.office)} · ${esc(r.asset.status)}${r.asset.assignedTo ? ' → ' + esc(r.asset.assignedTo) : ''}</h3></div>`;
+    aEditing = null;
+    await loadAssets(true);
+    if (aOpen.has(id)) api('getAssetHistory', staff.pw, id).then(h => { aHist[id] = h; renderAssets(); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (x) { err(x.message); }
+  btn.disabled = false; btn.textContent = label;
+});
+
+
+/* ---------------- asset import (template / pasted list) ---------------- */
+const IMP = { rows: null, checked: null, extra: [] };
+const normH = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const IMP_BASE = {   // column name (any of these) -> built-in key
+  office: ['office', 'location', 'city', 'branch'],
+  type: ['assettype', 'type', 'category'],
+  status: ['status'],
+  assignedTo: ['assignedto', 'employee', 'employeename', 'name', 'assigned', 'user', 'owner'],
+  assignedEmail: ['assignedemail', 'email', 'emailid', 'employeeemail', 'mail'],
+  notes: ['notes', 'note', 'remarks', 'remark', 'comments']
+};
+const IMP_ALIAS = {   // other names people use -> tracker field (only used if that field exists)
+  device: 'model', devicemodel: 'model', laptopmodel: 'model', phonemodel: 'model',
+  serialnumber: 'serialno', serial: 'serialno', serialnum: 'serialno',
+  ram: 'ramgb', memory: 'ramgb', memorygb: 'ramgb', ramsize: 'ramgb',
+  macos: 'osversion', windowsversion: 'osversion', version: 'osversion',
+  year: 'modelyear', processor: 'processor', cpu: 'processor', imei: 'imeiserialno'
+};
+const IMP_SKIP = ['assetid', 'createdat', 'updatedat', 'updatedby', 'sno', 'srno', 'sr', 'no'];
+const allFieldNames = () => { const seen = new Set(), out = []; A.types.forEach(t => t.fields.forEach(f => { const k = normH(f.name); if (!seen.has(k)) { seen.add(k); out.push(f.name); } })); return out; };
+
+function parseTable(text) {
+  text = String(text || '').replace(/^\ufeff/, '');
+  const first = text.split(/\r?\n/)[0] || '';
+  const d = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+    if (c === '"' && cell === '') q = true;
+    else if (c === d) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+
+/** Header row + data rows -> rows for importAssets, using the defaults for empty cells. */
+function mapRows(table, defs, extraToNotes) {
+  const [head, ...data] = table;
+  const fieldBy = {}; allFieldNames().forEach(n => fieldBy[normH(n)] = n);
+  const cols = head.map(h => {
+    const k = normH(h);
+    if (!k) return null;
+    for (const [key, names] of Object.entries(IMP_BASE)) if (names.includes(k)) return { base: key };
+    if (fieldBy[k]) return { field: fieldBy[k] };
+    if (IMP_ALIAS[k] && fieldBy[IMP_ALIAS[k]]) return { field: fieldBy[IMP_ALIAS[k]], mac: k === 'macos' };
+    if (IMP_SKIP.includes(k)) return null;
+    return { extra: h };
+  });
+  // a column name used twice: keep the first one
+  const used = new Set();
+  cols.forEach((c, i) => { if (!c || c.extra) return; const id = c.base || 'f:' + c.field; if (used.has(id)) cols[i] = { extra: head[i] }; else used.add(id); });
+  const extra = cols.filter(c => c && c.extra).map(c => c.extra);
+  const rows = data.map((r, n) => {
+    const o = { line: n + 2, office: '', type: '', status: '', assignedTo: '', assignedEmail: '', notes: '', fields: {} }, more = [];
+    cols.forEach((c, i) => {
+      const v = (r[i] || '').trim();
+      if (!c || !v) return;
+      if (c.base) o[c.base] = v;
+      else if (c.field) { o.fields[c.field] = v; if (c.mac && !o.fields.OS) o.fields.OS = 'Mac'; }
+      else if (extraToNotes) more.push(c.extra + ': ' + v);
+    });
+    if (more.length) o.notes = [o.notes].concat(more).filter(Boolean).join('\n');
+    if (!o.office) o.office = defs.office || '';
+    if (!o.type) o.type = defs.type || '';
+    Object.entries(defs.fields || {}).forEach(([k, v]) => { if (v && !o.fields[k]) o.fields[k] = v; });
+    return o;
+  });
+  return { rows, extra };
+}
+
+function templateCsv(typeName) {
+  const t = typeOf(typeName);
+  const cols = ['Office', 'Asset Type', 'Status', 'Assigned To', 'Assigned Email', 'Notes'].concat(t ? t.fields.map(f => f.name) : allFieldNames());
+  const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  return '\ufeff' + cols.map(q).join(',') + '\r\n';
+}
+
+function importHelp() {
+  const fl = f => `${esc(f.name)}${f.required ? ' <b class="req">*</b>' : ''}${f.options.length ? ': ' + f.options.map(esc).join(' / ') : f.input === 'Number' ? ' (number)' : /Date/.test(f.input) ? ' (date, e.g. 31-03-2027)' : ''}${f.showWhen ? ` <span class="muted">(only when ${esc(f.showWhen.field)} = ${esc(f.showWhen.value)})</span>` : ''}`;
+  return `<details class="imp-help"><summary>What to write in each column</summary><ul>
+    <li><b>Office</b> <b class="req">*</b>: ${A.offices.map(esc).join(' / ')}</li>
+    <li><b>Asset Type</b> <b class="req">*</b>: ${A.types.map(t => esc(t.name)).join(' / ')}</li>
+    <li><b>Status</b>: ${A.statuses.map(esc).join(' / ')}. Leave it empty: <b>Assigned</b> if a name is filled, otherwise <b>Spare</b>.</li>
+    <li><b>Assigned To</b>, <b>Assigned Email</b>, <b>Notes</b>: optional</li>
+    ${A.types.map(t => `<li><b>${esc(t.name)}</b>: ${t.fields.map(fl).join(', ')}</li>`).join('')}
+    <li>Columns the tracker does not have (e.g. "Monitors", "Others") can be added to Notes.</li>
+    <li class="muted">Column names: ${['Office', 'Asset Type', 'Status', 'Assigned To', 'Assigned Email', 'Notes'].concat(allFieldNames()).map(esc).join(', ')}</li>
+  </ul></details>`;
+}
+
+function openImport() {
+  $('#assetForm').hidden = true; $('#assetDone').innerHTML = '';
+  IMP.rows = IMP.checked = null;
+  const box = $('#assetImport');
+  box.hidden = false;
+  box.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">Import a list of assets</h3><button class="btn" type="button" id="impClose">Close</button></div>
+    <p class="muted" style="margin:0">Add many assets at once: fill the template in Excel or Google Sheets, then upload it, or copy the rows and paste them here.</p>
+    <div class="imp-step"><em>1</em>Get the template</div>
+    <div class="row"><select id="impTplType" style="max-width:200px"><option value="">All asset types</option>${A.types.map(t => `<option>${esc(t.name)}</option>`).join('')}</select>
+      <button class="btn" type="button" id="impTpl">⬇ Download template (.csv)</button></div>
+    ${importHelp()}
+    <div class="imp-step"><em>2</em>Add your filled list</div>
+    <label class="f"><span>Upload the file <span class="muted" style="font-weight:500">(.csv; in Google Sheets: File → Download → CSV, in Excel: Save as → CSV)</span></span><input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv"></label>
+    <label class="f"><span>…or paste the rows here <span class="muted" style="font-weight:500">(copy from the sheet including the header row)</span></span><textarea id="impPaste" rows="5" placeholder="Office&#9;Asset Type&#9;Assigned To&#9;Model&#9;Serial No …"></textarea></label>
+    <div class="imp-step"><em>3</em>For empty cells use <span class="muted" style="font-weight:500;font-size:14px">(optional)</span></div>
+    <div class="imp-def" id="impDefs"></div>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer"><input type="checkbox" id="impExtra" checked style="width:auto;flex:none;margin-top:4px"> Add columns the tracker doesn't have (e.g. Monitors, Others) to Notes</label>
+    <div id="impErr"></div>
+    <div class="row"><button class="btn primary" type="button" id="impCheck">Check list</button></div>
+    <div id="impResult"></div>`;
+  renderImportDefs();
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderImportDefs(keep) {
+  const cur = keep || {};
+  const t = typeOf(cur.type);
+  const sel = (id, label, opts, v) => `<label class="f"><span>${esc(label)}</span><select data-def="${esc(id)}"><option value="">${id === 'office' || id === 'type' ? '— from the list —' : '—'}</option>${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  $('#impDefs').innerHTML = sel('office', 'Office', A.offices, cur.office) + sel('type', 'Asset type', A.types.map(x => x.name), cur.type)
+    + (t ? t.fields.filter(f => f.options.length).map(f => sel('f:' + f.name, f.name, f.options, (cur.fields || {})[f.name])).join('') : '');
+}
+function importDefs() {
+  const d = { office: '', type: '', fields: {} };
+  document.querySelectorAll('#impDefs [data-def]').forEach(s => { const k = s.dataset.def; if (k.startsWith('f:')) d.fields[k.slice(2)] = s.value; else d[k] = s.value; });
+  return d;
+}
+function importResetResult() { IMP.checked = null; $('#impResult').innerHTML = ''; $('#impErr').innerHTML = ''; }
+
+$('#assetImportBtn').onclick = () => { const b = $('#assetImport'); if (!b.hidden) { b.hidden = true; return; } openImport(); };
+$('#assetImport').addEventListener('change', async e => {
+  const el = e.target;
+  if (el.id === 'impFile' && el.files[0]) {
+    const f = el.files[0];
+    if (/\.(xlsx?|ods|numbers)$/i.test(f.name)) { el.value = ''; $('#impErr').innerHTML = `<div class="msg err">This is an Excel file. Please save it as CSV first (Save as → CSV), or copy the rows and paste them below.</div>`; return; }
+    $('#impPaste').value = await f.text(); el.value = '';
+  }
+  if (el.dataset.def === 'type') renderImportDefs(importDefs());
+  importResetResult();
+});
+$('#assetImport').addEventListener('input', e => { if (e.target.id === 'impPaste') importResetResult(); });
+$('#assetImport').addEventListener('click', async e => {
+  const id = e.target.id;
+  if (id === 'impClose') { $('#assetImport').hidden = true; return; }
+  if (id === 'impTpl') {
+    const type = $('#impTplType').value;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([templateCsv(type)], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'asset-import-template' + (type ? '-' + type.toLowerCase().replace(/[^a-z0-9]+/g, '-') : '') + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    return;
+  }
+  if (id === 'impCheck' || id === 'impGo') {
+    const err = m => $('#impErr').innerHTML = m ? `<div class="msg err">${esc(m)}</div>` : '';
+    const table = parseTable($('#impPaste').value);
+    if (table.length < 2) return err('Please upload the filled file or paste the rows (with the header row on top).');
+    const { rows, extra } = mapRows(table, importDefs(), $('#impExtra').checked);
+    if (!rows.length) return err('No rows found under the header row.');
+    if (rows.length > 1000) return err('Too many rows: at most 1000 at a time. Please split the list.');
+    err('');
+    const btn = e.target, label = btn.textContent; btn.disabled = true; btn.textContent = id === 'impGo' ? 'Importing…' : 'Checking…';
+    try {
+      const send = rows.map(r => { const o = Object.assign({}, r); delete o.line; return o; });
+      const res = await api('importAssets', staff.pw, send, id === 'impCheck');
+      if (id === 'impGo') {
+        const ids = res.results.filter(r => r.ok).map(r => r.id), skipped = res.results.length - ids.length;
+        $('#assetImport').hidden = true;
+        $('#assetDone').innerHTML = `<div class="hb-card hb-card--teal" style="margin-bottom:16px"><div class="hb-label" style="color:var(--hb-accent-text)">Import done</div>
+          <h3 style="margin-top:4px">${res.added} asset${res.added === 1 ? '' : 's'} added${ids.length ? ` (${esc(ids[0])}${ids.length > 1 ? ' to ' + esc(ids[ids.length - 1]) : ''})` : ''}${skipped ? ` · ${skipped} row${skipped === 1 ? '' : 's'} skipped` : ''}</h3></div>`;
+        await loadAssets(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      IMP.checked = res.results;
+      const okN = res.results.filter(r => r.ok).length, badN = res.results.length - okN;
+      const main = r => r.fields.Model || r.fields['Serial No'] || Object.values(r.fields)[0] || '';
+      const serial = r => Object.entries(r.fields).filter(([k]) => /serial|imei/i.test(k)).map(([, v]) => v)[0] || '';
+      $('#impResult').innerHTML = `
+        <div class="msg ${badN ? 'err' : ''}" style="${badN ? '' : 'background:var(--hb-success-soft);color:var(--hb-success-text)'}">${okN} row${okN === 1 ? '' : 's'} ready${badN ? `, ${badN} with problems. Fix them in your sheet and check again, or import now and those rows will be skipped.` : '. Looks good!'}</div>
+        ${extra.length ? `<div class="muted" style="font-size:13px">Not in the tracker${$('#impExtra').checked ? ', added to Notes' : ', ignored'}: ${extra.map(esc).join(', ')}</div>` : ''}
+        <div class="imp-tbl"><table><thead><tr><th>Row</th><th>Office</th><th>Type</th><th>Assigned to</th><th>Model</th><th>Serial</th><th>Check</th></tr></thead><tbody>
+        ${res.results.map(r => { const x = rows[r.i]; return `<tr class="${r.ok ? '' : 'bad'}"><td>${x.line}</td><td>${esc(x.office)}</td><td>${esc(x.type)}</td><td>${esc(x.assignedTo)}</td><td>${esc(main(x))}</td><td>${esc(serial(x))}</td><td class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓ Ready' : esc(r.error)}</td></tr>`; }).join('')}
+        </tbody></table></div>
+        ${okN ? `<div class="row"><button class="btn primary" type="button" id="impGo">Import ${okN} asset${okN === 1 ? '' : 's'}</button></div>` : ''}`;
+    } catch (x) { err(x.message); }
+    if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = label; }
+  }
 });
 
 /* ---------------- boot ---------------- */
@@ -846,6 +1334,7 @@ setInterval(() => {
   if (document.hidden || sending) return;
   if ((current === 'admin' || current === 'manager') && staff.pw && !typing($('#view-' + current))) loadAll(true);
   if (current === 'mine' && store.get('mobile') && !typing($('#mineList'))) loadMine(true);
+  if (current === 'assets' && staff.assets && $('#assetForm').hidden && $('#assetImport').hidden && !typing($('#assetBody'))) loadAssets(true);
 }, 15000);
 api('getConfig').then(c => {
   if (c.logoUrl) { const im = $('#logo img'); if (im) im.src = c.logoUrl; else $('#logo').innerHTML = `<img src="${esc(c.logoUrl)}" alt="Habuild">`; }
