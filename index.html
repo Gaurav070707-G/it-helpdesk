@@ -177,10 +177,11 @@ textarea{min-height:72px;resize:vertical}
 
 /* stats */
 .kgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
-.kgroup .stats{display:flex;gap:16px;margin-top:10px;flex-wrap:nowrap}
-.kgroup .stat{min-width:0}
-.kgroup .stat .v{font:800 28px/34px var(--hb-font);color:var(--hb-title);font-variant-numeric:tabular-nums}
-.kgroup .stat .v small{font-size:13px;font-weight:600;color:var(--hb-muted);margin-left:4px}
+.kgroup .stats{display:flex;gap:12px 22px;margin-top:10px;flex-wrap:wrap}
+.kgroup .stat{min-width:0;flex:none}
+.kgroup .stat .v{font:800 26px/32px var(--hb-font);color:var(--hb-title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kgroup .stat .l{white-space:nowrap}
+.kgroup .stat .v small{font-size:13px;font-weight:600;color:var(--hb-muted);margin-left:4px;line-height:0}
 .kgroup .stat .l{font-size:13px;color:var(--hb-text-2);margin-top:2px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
 .kpi .v{font:800 30px/38px var(--hb-font);color:var(--hb-title);font-variant-numeric:tabular-nums}
