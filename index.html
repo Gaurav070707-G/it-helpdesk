@@ -455,7 +455,7 @@ function addOfficeMs(start, ms) {
 function ago(ms) { const m = Math.max(0, Math.round(ms / 6e4)); if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 24) return h + 'h'; return Math.round(h / 24) + 'd'; }
 
 /* ===== SETTING (only for GitHub Pages / any other website): paste your Apps Script Web app URL (ending in /exec) between the quotes ===== */
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwCFBjH_2afP38WlK7afcdKQyefJItypJVG5grSXhR23ciXrXrPxjpeInGztG4V_xct/exec';
 
 /* Inside Apps Script the page talks to the server with google.script.run.
    Hosted anywhere else (GitHub Pages) it uses the JSON API at API_URL (doPost in Code.gs). */
