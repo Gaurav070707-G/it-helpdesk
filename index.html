@@ -155,6 +155,11 @@ textarea{min-height:72px;resize:vertical}
 .st.Open{background:var(--hb-warm-soft);color:var(--hb-warm-text)}
 .st.InProgress{background:#e6f2fa;color:var(--hb-link)}
 .st.Resolved{background:var(--hb-success-soft);color:var(--hb-success-text)}
+.st.OnHold{background:var(--hb-warning-soft);color:var(--hb-warning-text)}
+.holdnote{padding:8px 12px;border-radius:10px;background:var(--hb-warning-soft);color:var(--hb-warning-text);font-size:14px}
+.holdnote b{font-weight:700}
+.holdbox{border-radius:12px;padding:12px;background:var(--hb-warning-soft);color:var(--hb-warning-text);display:grid;gap:8px}
+.holdbox textarea{min-height:56px}
 
 .timer{font-weight:700;font-variant-numeric:tabular-nums}
 .timer.ok{background:var(--hb-accent-soft);color:var(--hb-accent-text)}
@@ -315,6 +320,7 @@ th{font-weight:600;color:var(--hb-muted)}
           <button data-f="active" aria-pressed="true">Pending</button>
           <button data-f="Open" aria-pressed="false">Open</button>
           <button data-f="In Progress" aria-pressed="false">In progress</button>
+          <button data-f="On Hold" aria-pressed="false">On hold</button>
           <button data-f="Resolved" aria-pressed="false">Resolved</button>
           <button data-f="all" aria-pressed="false">All</button>
         </div>
@@ -449,7 +455,7 @@ function addOfficeMs(start, ms) {
 function ago(ms) { const m = Math.max(0, Math.round(ms / 6e4)); if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 24) return h + 'h'; return Math.round(h / 24) + 'd'; }
 
 /* ===== SETTING (only for GitHub Pages / any other website): paste your Apps Script Web app URL (ending in /exec) between the quotes ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwCFBjH_2afP38WlK7afcdKQyefJItypJVG5grSXhR23ciXrXrPxjpeInGztG4V_xct/exec';
+const API_URL = '';
 
 /* Inside Apps Script the page talks to the server with google.script.run.
    Hosted anywhere else (GitHub Pages) it uses the JSON API at API_URL (doPost in Code.gs). */
@@ -492,6 +498,7 @@ function mmss(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.fl
 
 function timerInfo(t) {
   if (t.linkedTo) return t.status === 'Resolved' ? { cls:'done', text:'✓ Fixed with ' + t.linkedTo } : { cls:'paused', text:'🔗 Same issue as ' + t.linkedTo };
+  if (t.status === 'On Hold') return { cls:'paused', text:'⏸ On hold · ' + ago(now() - (t.holdSince || now())) };
   if (isIT(t) && t.status !== 'Resolved' && !t.dueAt) return { cls:'paused', text:'⏳ In queue · #' + (t.queuePos || '?') };
   if (!t.dueAt) {
     if (t.status === 'Resolved') return { cls:'done', text:'✓ Done in ' + ago(t.resolvedAt - t.createdAt) };
@@ -519,7 +526,7 @@ function tickTimers() {
 
 /* ---------------- state ---------------- */
 let TICKETS_BY_ID = {};
-const open = new Set(), drafts = {};
+const open = new Set(), drafts = {}, holdOpen = new Set();
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const sess = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
 let staff = { pw: sess.get('pw'), role: sess.get('role'), scopes: JSON.parse(sess.get('scopes') || '[]'), assets: sess.get('assets') === '1' };
@@ -556,7 +563,7 @@ function linkBox(t) {
 function ticketCard(t, mode) {
   const ti = timerInfo(t), isOpen = open.has(t.id);
   const unread = (mode !== 'user' && t.lastReplyBy === 'user' && t.replies.length) || (mode === 'user' && (t.lastReplyBy === 'admin' || t.lastReplyBy === 'manager'));
-  const n = now(); const lateNow = !!t.dueAt && t.status !== 'Resolved' && n >= t.dueAt;
+  const n = now(); const lateNow = !!t.dueAt && t.status !== 'Resolved' && t.status !== 'On Hold' && n >= t.dueAt;
   let body = '';
   if (isOpen) {
     const thread = t.replies.map(r => `<div class="bubble ${r.role === 'user' ? '' : 'staff'} ${r.pending ? 'pending' : ''}"><div class="who">${esc(r.author)}${r.pending ? '<span class="sending">Sending…</span>' : `<span class="when">${fmt(r.at)}</span>`}</div><p>${esc(r.message)}</p></div>`).join('');
@@ -564,6 +571,8 @@ function ticketCard(t, mode) {
     if (mode === 'admin') {
       const btns = [];
       if (t.status === 'Open') btns.push(`<button class="btn" data-act="start" data-id="${t.id}">▶ Start work (In Progress)</button>`);
+      if (t.status === 'On Hold') btns.push(`<button class="btn" data-act="resume" data-id="${t.id}">▶ Resume work</button>`);
+      else if (t.status !== 'Resolved' && !t.linkedTo) btns.push(`<button class="btn" data-act="holdopen" data-id="${t.id}">⏸ Put on hold</button>`);
       if (t.status !== 'Resolved' && !t.linkedTo) btns.push(`<button class="btn primary" data-act="resolve" data-id="${t.id}">✓ Mark as resolved${t.linked && t.linked.length ? ` (+${t.linked.length} linked)` : ''}</button>`);
       if (t.linkedTo && t.status !== 'Resolved') btns.push(`<button class="btn" data-act="unlink" data-id="${t.id}">✂ Unlink</button>`);
       if (t.status === 'Resolved') btns.push(`<button class="btn" data-act="reopen" data-id="${t.id}">↺ Reopen</button>`);
@@ -571,13 +580,20 @@ function ticketCard(t, mode) {
       actions = (needReason ? `<div class="delaybox"><b>Deadline crossed — please add a delay reason${t.status === 'Resolved' ? '' : ' (required before resolving)'}</b>
         <textarea data-reason="${t.id}" placeholder="e.g. Had to get a new cable / ISP-side outage…">${esc(drafts['r' + t.id] != null ? drafts['r' + t.id] : t.delayReason)}</textarea>
         <div><button class="btn" data-act="reason" data-id="${t.id}">Save reason</button></div></div>` : '')
-        + `<div class="row">${btns.join('')}</div>` + linkBox(t);
+        + `<div class="row">${btns.join('')}</div>`
+        + (holdOpen.has(t.id) && t.status !== 'On Hold' && t.status !== 'Resolved' ? `<div class="holdbox"><b>Why are you putting this on hold? <span class="req">*</span></b>
+          <span style="font-size:13px">The clock stops until you resume. The reason is shown to ${isTask(t) ? 'the manager' : 'the team member'} in the conversation.</span>
+          <textarea data-hold="${t.id}" placeholder="e.g. Waiting for the user to share the error screenshot / new cable ordered, arriving tomorrow…">${esc(drafts['h' + t.id] || '')}</textarea>
+          <div class="row"><button class="btn primary" data-act="hold" data-id="${t.id}">⏸ Put on hold</button><button class="btn" data-act="holdopen" data-id="${t.id}">Cancel</button></div></div>` : '')
+        + linkBox(t);
     }
     body = `<div class="tbody">
-      <div class="row muted" style="font-size:13px"><span>${isTask(t) ? 'Assigned' : 'Raised'} ${fmt(t.createdAt)}</span>${t.timeGiven ? `<span>· Time given: ${esc(t.timeGiven)}</span>` : ''}${t.workStartAt && isIT(t) && !t.linkedTo ? `<span>· Clock started ${fmt(t.workStartAt)}${t.waitMins ? ` (waited ${dur(t.waitMins)} in queue)` : ''}</span>` : ''}${t.dueAt ? `<span>· Due ${fmt(t.dueAt)}</span>` : isIT(t) ? '' : '<span>· We will fix this as soon as possible</span>'}${t.resolvedAt ? `<span>· Resolved ${fmt(t.resolvedAt)}</span>` : ''}</div>
+      <div class="row muted" style="font-size:13px"><span>${isTask(t) ? 'Assigned' : 'Raised'} ${fmt(t.createdAt)}</span>${t.timeGiven ? `<span>· Time given: ${esc(t.timeGiven)}</span>` : ''}${t.workStartAt && isIT(t) && !t.linkedTo ? `<span>· Clock started ${fmt(t.workStartAt)}${t.waitMins ? ` (waited ${dur(t.waitMins)} in queue)` : ''}</span>` : ''}${t.status === 'On Hold' ? (t.dueAt ? '<span>· Due time moves later by the hold time</span>' : '') : t.dueAt ? `<span>· Due ${fmt(t.dueAt)}</span>` : isIT(t) ? '' : '<span>· We will fix this as soon as possible</span>'}${t.resolvedAt ? `<span>· Resolved ${fmt(t.resolvedAt)}</span>` : ''}</div>
+      ${t.status === 'On Hold' ? `<div class="holdnote">⏸ <b>On hold</b> since ${fmt(t.holdSince)} · <b>Reason:</b> ${esc(t.holdReason)}<br><span style="font-size:13px">The ${isIT(t) ? CFG.slaMinutes + '-minute ' : ''}clock is paused${mode === 'user' ? '. Reply below if you have what the team is waiting for.' : ' until work is resumed.'}</span></div>`
+        : t.holdTotalMins ? `<div class="muted" style="font-size:13px">⏸ Was on hold for ${dur(t.holdTotalMins)} (not counted in the time limit)${t.holdReason ? ' · last reason: ' + esc(t.holdReason) : ''}</div>` : ''}
       ${t.linkedTo ? `<div class="linknote">🔗 Same issue as ${esc(t.linkedTo)} — this ticket closes together with it.</div>` : ''}
       ${t.linked && t.linked.length ? `<div class="linknote">🔗 Linked tickets: ${t.linked.map(esc).join(', ')} — they close together with this one.</div>` : ''}
-      ${isIT(t) && t.status !== 'Resolved' && !t.dueAt && !t.linkedTo ? `<div class="linknote" style="background:var(--hb-chip);color:var(--hb-text-2)">⏳ Position #${t.queuePos} in the IT queue. The ${CFG.slaMinutes}-minute clock starts when the tickets before it are resolved.</div>` : ''}
+      ${isIT(t) && t.status !== 'Resolved' && t.status !== 'On Hold' && !t.dueAt && !t.linkedTo ? `<div class="linknote" style="background:var(--hb-chip);color:var(--hb-text-2)">⏳ Position #${t.queuePos} in the IT queue. The ${CFG.slaMinutes}-minute clock starts when the tickets before it are resolved.</div>` : ''}
       ${t.description ? `<div class="desc">${esc(t.description)}</div>` : ''}
       ${(t.attachments || []).length ? `<div class="atts">${t.attachments.map(attLink).join('')}</div>` : ''}
       ${t.delayReason && !(mode === 'admin') ? `<div class="reasonnote"><b>Delay reason:</b> ${esc(t.delayReason)}</div>` : ''}
@@ -604,6 +620,7 @@ function wireList(el, mode, reload) {
     if (tg) { const id = tg.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); reload(false); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.dataset.id, act = b.dataset.act;
+    if (act === 'holdopen') { holdOpen.has(id) ? holdOpen.delete(id) : holdOpen.add(id); reload(false); return; }
     b.disabled = true;
     try {
       if (act === 'reply') {
@@ -623,10 +640,12 @@ function wireList(el, mode, reload) {
         } finally { sending--; }
         reload(false); return;
       } else {
+        if (act === 'hold' && !(drafts['h' + id] || '').trim()) { b.disabled = false; const ta = el.querySelector(`[data-hold="${id}"]`); ta && ta.focus(); return alert('Please write why this ticket is on hold.'); }
         const reason = act === 'link' ? el.querySelector(`[data-linksel="${id}"]`).value
+          : act === 'hold' ? drafts['h' + id].trim()
           : (drafts['r' + id] != null ? drafts['r' + id] : (TICKETS_BY_ID[id] || {}).delayReason || '').trim();
         await api('updateTicket', staff.pw, id, act, reason);
-        delete drafts['r' + id];
+        if (act === 'hold') { delete drafts['h' + id]; holdOpen.delete(id); } else delete drafts['r' + id];
       }
       await reload(true);
     } catch (err) { alert(err.message); b.disabled = false; }
@@ -634,6 +653,7 @@ function wireList(el, mode, reload) {
   el.addEventListener('input', e => {
     if (e.target.dataset.draft) drafts[e.target.dataset.draft] = e.target.value;
     if (e.target.dataset.reason) drafts['r' + e.target.dataset.reason] = e.target.value;
+    if (e.target.dataset.hold) drafts['h' + e.target.dataset.hold] = e.target.value;
   });
 }
 function index(list) { list.forEach(t => TICKETS_BY_ID[t.id] = t); }
@@ -809,7 +829,7 @@ $('#adminRefresh').onclick = () => loadAll(true);
 function kpi(label, value, sub) { return `<div class="hb-card kpi"><div class="hb-label">${label}</div><div class="v">${value}${sub ? ` <small>${sub}</small>` : ''}</div></div>`; }
 let adminType = 'all', adminOffice = 'all';
 $('#adminType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; adminType = b.dataset.t; renderAdmin(); });
-const sortKey = t => (isIT(t) && !t.dueAt && t.queuePos) ? 1e15 + t.queuePos : t.linkedTo ? 2e15 + t.createdAt : (t.dueAt || t.createdAt);
+const sortKey = t => t.status === 'On Hold' ? 3e15 + (t.holdSince || 0) : (isIT(t) && !t.dueAt && t.queuePos) ? 1e15 + t.queuePos : t.linkedTo ? 2e15 + t.createdAt : (t.dueAt || t.createdAt);
 function renderAdmin() {
   const n = now(), today = dkey(n);
   const sc = staff.scopes || [];
@@ -829,7 +849,8 @@ function renderAdmin() {
   const showIT = hasFam(sc, 'IT') && (adminType === 'all' || adminType === 'IT Support');
   $('#adminKpis').innerHTML = kpi('Open', base.filter(t => t.status === 'Open').length)
     + kpi('In progress', base.filter(t => t.status === 'In Progress').length)
-    + kpi('Overdue', pend.filter(t => t.dueAt && n >= t.dueAt).length)
+    + kpi('On hold', base.filter(t => t.status === 'On Hold').length)
+    + kpi('Overdue', pend.filter(t => t.status !== 'On Hold' && t.dueAt && n >= t.dueAt).length)
     + kpi('Resolved today', resToday.length, showIT && resToday.some(isIT) ? resToday.filter(t => isIT(t) && !t.delayed).length + ' IT on-time' : '');
   const q = $('#adminSearch').value.trim().toLowerCase();
   let list = base.filter(t => adminFilter === 'all' ? true : adminFilter === 'active' ? t.status !== 'Resolved' : t.status === adminFilter);
@@ -861,7 +882,7 @@ function renderManager() {
   const from = mgrRange === 'all' ? 0 : mgrRange === 'today' ? dayStart(n) : dayStart(n) - (Number(mgrRange) - 1) * DAY;
   $('#mgrOffice').innerHTML = [['all', 'All offices']].concat((CFG.offices || []).map(o => [o, o])).map(([k, l]) => `<button data-o="${esc(k)}" aria-pressed="${k === mgrOffice}">${esc(l)}</button>`).join('');
   const list = allTickets.filter(t => t.createdAt >= from && (mgrOffice === 'all' || t.office === mgrOffice) && (mgrType === 'all' || (mgrType === 'tasks' ? isTask(t) : t.type === mgrType)));
-  const isLate = t => !!t.dueAt && (t.delayed || (t.status !== 'Resolved' && n >= t.dueAt));
+  const isLate = t => !!t.dueAt && (t.delayed || (t.status !== 'Resolved' && t.status !== 'On Hold' && n >= t.dueAt));
   const itList = list.filter(t => isIT(t) && !t.linkedTo), infra = list.filter(t => !isIT(t) && !isTask(t)), tasks = list.filter(isTask);
   const tRes = tasks.filter(t => t.status === 'Resolved'), tOn = tRes.filter(t => !t.delayed).length;
   const res = itList.filter(t => t.status === 'Resolved');
@@ -872,7 +893,7 @@ function renderManager() {
   const infraRes = infra.filter(t => t.status === 'Resolved');
   const infraAvg = infraRes.length ? infraRes.reduce((s, t) => s + (t.resolvedAt - t.createdAt), 0) / infraRes.length : 0;
   const grp = (title, stats) => `<div class="hb-card kgroup"><div class="hb-label">${title}</div><div class="stats">${stats.map(([l, v, sub]) => `<div class="stat"><div class="v">${v}${sub ? `<small>${sub}</small>` : ''}</div><div class="l">${l}</div></div>`).join('')}</div></div>`;
-  $('#mgrKpis').innerHTML = grp('Overall', [['Total tickets', list.length], ['Pending now', list.filter(t => t.status !== 'Resolved').length]])
+  $('#mgrKpis').innerHTML = grp('Overall', [['Total tickets', list.length], ['Pending now', list.filter(t => t.status !== 'Resolved').length], ['On hold', list.filter(t => t.status === 'On Hold').length]])
     + (mgrType === 'all' || mgrType === 'IT Support' ? grp('IT Support · 30 min', [['On time', res.length ? Math.round(onTime / res.length * 100) + '%' : '–', res.length ? onTime + '/' + res.length : ''],
         ['Late', itList.filter(isLate).length], ['Avg work', res.length ? dur(avg) : '–'], ['Avg wait', res.length ? dur(avgWait) : '–']]) : '')
     + (mgrType === 'all' || mgrType === 'tasks' ? grp('Manager tasks', [['On time', tRes.length ? Math.round(tOn / tRes.length * 100) + '%' : '–', tRes.length ? tOn + '/' + tRes.length : ''],
